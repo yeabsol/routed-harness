@@ -1,0 +1,19 @@
+# Credentials and local secrets
+.env
+.env.*
+!.env.example
+!.env.sample
+*.pem
+*.key
+credentials.json
+auth.json
+.aws/
+
+# Dependencies and generated build artifacts
+node_modules/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+
+# Required runs/ and traces/ evidence must remain trackable.
