@@ -1,0 +1,2 @@
+PASS: two real responses, Groq -> OpenRouter, one session, continuity and usage captured.
+This checks switching only; it does not establish cache hits, savings or 3x pricing compliance.

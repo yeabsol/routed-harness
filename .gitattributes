@@ -1,0 +1,2 @@
+# Keep the WSL/Docker test runner executable by Bash after Windows checkouts.
+*.sh text eol=lf
