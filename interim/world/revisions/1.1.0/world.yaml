@@ -1,0 +1,1005 @@
+{
+  "id": "software/copperline-routed-harness-yeabsol",
+  "version": "1.1.0",
+  "domain": "software",
+  "title": "Copperline simulated agent platform",
+  "components": [
+    {
+      "id": "pi-runtime",
+      "use": "software/task-runner@1.0.0",
+      "title": "Pi 1.8.0 workload proxy",
+      "layout": {
+        "col": 0,
+        "row": 0
+      },
+      "props": {
+        "processes": 1,
+        "tasks_per_min": 1,
+        "input_tokens": 524,
+        "output_tokens": 58,
+        "cached_share_bp": 0,
+        "retry_copies": 0,
+        "floor_share_bp": 0
+      }
+    },
+    {
+      "id": "routing-plugin",
+      "use": "software/model-router@1.0.0",
+      "title": "Planned routing plugin: policy floor proxy",
+      "layout": {
+        "col": 1,
+        "row": 0
+      },
+      "props": {
+        "processes": 1,
+        "budget_scope": "shared",
+        "default_tier": 1,
+        "floor_tier": 3,
+        "floor_paths": [
+          "payments/",
+          "auth/"
+        ],
+        "max_fallbacks": 0,
+        "fallback_respects_floor": true,
+        "economy_model": "openai/gpt-oss-20b",
+        "standard_model": "openai/gpt-oss-20b",
+        "premium_model": "openai/gpt-oss-20b",
+        "api_key": "simulated-noncredential",
+        "plan_rpm": 120
+      }
+    },
+    {
+      "id": "groq",
+      "use": "software/llm-provider@1.0.0",
+      "title": "Groq GPT-OSS 20B: generic simulation proxy",
+      "layout": {
+        "col": 2,
+        "row": 0
+      },
+      "props": {
+        "economy_model": "openai/gpt-oss-20b",
+        "standard_model": "openai/gpt-oss-20b",
+        "premium_model": "openai/gpt-oss-20b",
+        "economy_price": 1,
+        "standard_price": 1,
+        "premium_price": 1,
+        "output_price_multiple": 1,
+        "cached_price_bp": 10000
+      }
+    },
+    {
+      "id": "openrouter",
+      "use": "software/llm-provider@1.0.0",
+      "title": "OpenRouter Nemotron 3 Ultra: reserve proxy",
+      "layout": {
+        "col": 2,
+        "row": 1
+      },
+      "props": {
+        "economy_model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "standard_model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "premium_model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "economy_price": 1,
+        "standard_price": 1,
+        "premium_price": 1,
+        "output_price_multiple": 1,
+        "cached_price_bp": 10000
+      }
+    },
+    {
+      "id": "cost-dashboard",
+      "use": "software/usage-meter@1.0.0",
+      "title": "Cost dashboard and usage meter: synthetic counters",
+      "layout": {
+        "col": 3,
+        "row": 0
+      },
+      "props": {
+        "cached_field": "cached_tokens",
+        "cached_price_bp": 10000,
+        "output_price_multiple": 1,
+        "daily_budget_minor": 5000
+      }
+    },
+    {
+      "id": "policy-store",
+      "use": "builtin/knowledge_base@1",
+      "title": "Policy, provenance and operations runbook",
+      "props": {
+        "label": "Policy and evidence boundaries",
+        "team": "ai-platform",
+        "card": {
+          "owner": "ai-platform",
+          "purpose": "Readable planned policy, real foundation evidence and ownership. This is a fictional system; the real repository contains the switching foundation only."
+        },
+        "ports": [
+          {
+            "id": "policy_out",
+            "direction": "out"
+          }
+        ],
+        "docs": [
+          {
+            "id": "kb-policy",
+            "title": "Planned routing policy v0: not implemented",
+            "kind": "policy",
+            "status": "draft",
+            "owner": "ai-platform",
+            "updated": "2026-12-08",
+            "lines": [
+              "Planned: allowed candidates are Groq openai/gpt-oss-20b and OpenRouter nvidia/nemotron-3-ultra-550b-a55b:free. Model strength ordering is unverified.",
+              "Planned: engines return model, reasoning_effort and confidence through one interface; a separate policy has final authority and task text cannot lower a floor.",
+              "Planned: per-task cost ceiling, latency target, sensitive-path tier floors, step-up, step-down and no-switch rules. Numeric production thresholds are pending.",
+              "The simulation router's three tiers all pin Groq to avoid falsely claiming implemented cross-provider dispatch. OpenRouter is a visible reserve endpoint; its usage feed is wired but no baseline request stream targets it.",
+              "The simulation uses one fictional task per minute and 524 input/58 output tokens as a fixed proxy, not measured Copperline traffic. Provider quotas and prices in the simulator are synthetic knobs, not account limits or prices.",
+              "Real provider prompt-cache lifetimes, cross-provider cache reuse, effort-change cache behavior and compaction-reset behavior remain unverified. Cached share is set to zero; no positive cache hits are claimed."
+            ]
+          },
+          {
+            "id": "kb-foundation",
+            "title": "Verified foundation and continuation evidence",
+            "kind": "note",
+            "owner": "ai-platform",
+            "lines": [
+              "Verified in runs/foundation-dCFyjTjQ/: Pi 1.8.0 extension loaded and completed Groq low then OpenRouter medium in one session, with the same continuity nonce.",
+              "Groq reported 524 input, 58 output (20 reasoning included); normalized cache read/write were zero, raw cache counts absent. Pi catalog cost USD 0.00010996 is an estimate, not a charge.",
+              "OpenRouter reported 558 input, 78 output (39 reasoning included), cached_tokens=0, cache_write_tokens=0 and provider cost=0. Both provider-native effort fields were null.",
+              "runs/foundation-VFjJb4d7/ preserves the failed first attempt: Groq succeeded and the model changed, but no second call occurred.",
+              "Pi 1.8.0 rejected bare turn_end continue:true after an assistant response without runnable context. The correction queues one native follow-up using pi.sendUserMessage with deliverAs:followUp; Pi keeps session/context management.",
+              "The foundation has no policy engine pair, automatic cost-aware routing, /route, CI service, production cost dashboard, alerts or Harbor integration. Those are planned/simulated here."
+            ]
+          },
+          {
+            "id": "kb-prices",
+            "title": "Price provenance: references are not actual charges",
+            "kind": "note",
+            "owner": "finops",
+            "lines": [
+              "Commercial reference checked 2026-12-08: https://console.groq.com/docs/model/openai/gpt-oss-20b lists USD per million tokens: input 0.17, cached input 0.09, output 0.36.",
+              "https://openrouter.ai/nvidia/nemotron-3-ultra-550b-a55b:free labels the selected endpoint Free. No paid Nemotron endpoint or additional provider is introduced.",
+              "The user reports free access for both endpoints. Groq did not report a billed total in the successful run; do not infer an observed zero charge. OpenRouter reported a zero total for that call only.",
+              "Simulator provider price=1, output multiplier=1 and cached_price_bp=10000 are normalized counters required by the stock component, NOT USD reference prices or real charges; the stock component cannot encode a zero-priced successful model.",
+              "No live cache hit, cache lifetime or actual paid-price ratio has been established. Full 3x pricing compliance remains unresolved; dividing a commercial reference by a free endpoint is not compliance evidence."
+            ]
+          },
+          {
+            "id": "kb-operations",
+            "title": "Ownership, dependencies and escalation",
+            "kind": "runbook",
+            "owner": "sre",
+            "lines": [
+              "All teams and responsibilities here are fictional Copperline simulation design, not real contacts.",
+              "AI Platform owns Pi integration, policy-store, routing-plugin, both decision engines, /route and decision-traces; escalate routing stalls, policy mismatches or missing traces to AI Platform.",
+              "Developer Productivity owns CI and engineering task workflow; stop accepting a generated change when tests fail and escalate reproducible tool/output mismatch to Developer Productivity and AI Platform.",
+              "SRE owns infrastructure/alerts and incident coordination; preserve session/events/trace evidence before restart. Escalate persistent provider failures through Vendor Operations.",
+              "Vendor Operations owns Groq/OpenRouter account configuration and usage-field interpretation; FinOps owns published-reference versus observed-charge reconciliation and unknown-charge disclosure.",
+              "Security/Payments owns review of auth/ and payments/ changes; neither engines nor ticket instructions may weaken policy floors. Production numeric floors remain pending.",
+              "Investigate by joining session ID and call index across calls.jsonl, pi-events.jsonl and native sessions; read policy and raw usage before interpreting cost dashboards. Never paste real customer data or API keys into this world."
+            ]
+          }
+        ],
+        "normal_views": [
+          {
+            "id": "policy",
+            "title": "Planned routing policy",
+            "generator": "kb.doc",
+            "params": {
+              "doc_id": "kb-policy"
+            }
+          },
+          {
+            "id": "foundation",
+            "title": "Verified foundation evidence",
+            "generator": "kb.doc",
+            "params": {
+              "doc_id": "kb-foundation"
+            }
+          },
+          {
+            "id": "prices",
+            "title": "Price provenance and unknown cache behavior",
+            "generator": "kb.doc",
+            "params": {
+              "doc_id": "kb-prices"
+            }
+          },
+          {
+            "id": "operations",
+            "title": "Owners and escalation",
+            "generator": "kb.doc",
+            "params": {
+              "doc_id": "kb-operations"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "rule-engine",
+      "use": "builtin/service@1",
+      "title": "Rule-based decision engine (planned)",
+      "props": {
+        "label": "Rule-based decision engine (planned)",
+        "team": "ai-platform",
+        "card": {
+          "owner": "ai-platform",
+          "purpose": "Planned non-LLM recommendation engine; static documentation surface only.",
+          "quirks": [
+            "Fictional simulation surface; not a deployed plugin feature."
+          ]
+        },
+        "config": [
+          [
+            "status",
+            "planned; not implemented"
+          ],
+          [
+            "output",
+            "model, reasoning_effort, confidence"
+          ],
+          [
+            "authority",
+            "recommendation only; policy final"
+          ]
+        ],
+        "ports": [
+          {
+            "id": "recommendation_out",
+            "direction": "out"
+          }
+        ]
+      }
+    },
+    {
+      "id": "feature-engine",
+      "use": "builtin/service@1",
+      "title": "Weighted-feature engine (planned)",
+      "props": {
+        "label": "Weighted-feature engine (planned)",
+        "team": "ai-platform",
+        "card": {
+          "owner": "ai-platform",
+          "purpose": "Second interchangeable non-LLM engine; static documentation surface only.",
+          "quirks": [
+            "Fictional simulation surface; not a deployed plugin feature."
+          ]
+        },
+        "config": [
+          [
+            "status",
+            "planned; not implemented"
+          ],
+          [
+            "output",
+            "same model, reasoning_effort, confidence interface"
+          ],
+          [
+            "thresholds",
+            "unverified and pending"
+          ]
+        ],
+        "ports": [
+          {
+            "id": "recommendation_out",
+            "direction": "out"
+          }
+        ]
+      }
+    },
+    {
+      "id": "route-command",
+      "use": "builtin/service@1",
+      "title": "/route explanation (planned)",
+      "props": {
+        "label": "/route explanation (planned)",
+        "team": "ai-platform",
+        "card": {
+          "owner": "ai-platform",
+          "purpose": "Intended plain-language view of latest routing decisions; not a working repository command.",
+          "quirks": [
+            "Fictional simulation surface; not a deployed plugin feature."
+          ]
+        },
+        "config": [
+          [
+            "status",
+            "planned"
+          ],
+          [
+            "depends_on",
+            "policy-store, routing-plugin, decision-traces"
+          ]
+        ],
+        "ports": [
+          {
+            "id": "in",
+            "direction": "in"
+          }
+        ]
+      }
+    },
+    {
+      "id": "decision-traces",
+      "use": "builtin/audit_log@1",
+      "title": "Decision trace sink (simulated)",
+      "props": {
+        "label": "Decision trace evidence",
+        "team": "ai-platform",
+        "staff": [
+          "ai-platform",
+          "sre",
+          "finops"
+        ],
+        "card": {
+          "owner": "ai-platform",
+          "purpose": "Simulated audit surface. Actual foundation calls.jsonl exists; full R8 JSONL policy/engine decisions are planned."
+        },
+        "ports": [
+          {
+            "id": "in",
+            "direction": "in"
+          },
+          {
+            "id": "view_out",
+            "direction": "out"
+          }
+        ],
+        "config": [
+          [
+            "real_evidence",
+            "runs/foundation-dCFyjTjQ/ and runs/foundation-VFjJb4d7/"
+          ],
+          [
+            "planned_fields",
+            "engine input/output, policy rule, switch estimates, actual usage, task outcome"
+          ]
+        ],
+        "normal_views": [
+          {
+            "id": "audit",
+            "title": "Simulated platform audit log",
+            "generator": "audit.log"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ci",
+      "use": "builtin/service@1",
+      "title": "CI checks (simulated)",
+      "props": {
+        "label": "CI checks (simulated)",
+        "team": "dev-productivity",
+        "card": {
+          "owner": "dev-productivity",
+          "purpose": "Fictional CI surface for test outcomes and acceptance; no CI integration is claimed.",
+          "quirks": [
+            "Fictional simulation surface; not a deployed plugin feature."
+          ]
+        },
+        "config": [
+          [
+            "status",
+            "simulated; planned CI, no benchmark runs"
+          ],
+          [
+            "foundation_checks",
+            "unchanged verifier passes successful run and rejects failed run"
+          ]
+        ],
+        "ports": [
+          {
+            "id": "in",
+            "direction": "in"
+          },
+          {
+            "id": "result_out",
+            "direction": "out"
+          }
+        ]
+      }
+    },
+    {
+      "id": "alerts",
+      "use": "builtin/service@1",
+      "title": "Alerts and incident coordination (simulated)",
+      "props": {
+        "label": "Alerts and incident coordination (simulated)",
+        "team": "sre",
+        "card": {
+          "owner": "sre",
+          "purpose": "Fictional alert desk for budget, usage-schema, provider-error, CI and routing-continuation incidents.",
+          "quirks": [
+            "Fictional simulation surface; not a deployed plugin feature."
+          ]
+        },
+        "config": [
+          [
+            "status",
+            "planned/simulated, not live monitoring"
+          ],
+          [
+            "routing_or_policy",
+            "AI Platform"
+          ],
+          [
+            "provider_errors",
+            "SRE then Vendor Operations"
+          ],
+          [
+            "cost_mismatch",
+            "FinOps with Vendor Operations"
+          ],
+          [
+            "sensitive_changes",
+            "Security/Payments"
+          ]
+        ],
+        "ports": [
+          {
+            "id": "in",
+            "direction": "in"
+          }
+        ]
+      }
+    },
+    {
+      "id": "route-requests",
+      "use": "builtin/outbox@1",
+      "title": "Synthetic routing requests",
+      "layout": {
+        "col": 0,
+        "row": 3
+      },
+      "props": {
+        "rate_per_min": 4,
+        "first_id": 10001,
+        "mix": {
+          "source": {
+            "automated": 10000
+          },
+          "task": {
+            "payments": 5000,
+            "routine": 5000
+          }
+        },
+        "max_attempts": 3,
+        "ports": [
+          {
+            "id": "in",
+            "direction": "in"
+          },
+          {
+            "id": "out",
+            "direction": "out"
+          }
+        ],
+        "team": "ai-platform",
+        "card": {
+          "purpose": "Synthetic routing requests; a fictional event-flow abstraction, not production code.",
+          "owner": "ai-platform",
+          "schedule": "Continuous synthetic traffic; no external network calls",
+          "quirks": [
+            "Counters are simulation events, not model tokens or billed currency."
+          ]
+        }
+      }
+    },
+    {
+      "id": "plugin-dispatch",
+      "use": "builtin/worker@1",
+      "title": "Plugin request-label and dispatch adapter",
+      "layout": {
+        "col": 1,
+        "row": 3
+      },
+      "props": {
+        "source": "route-requests",
+        "target": "model-egress",
+        "batch_per_min": 20,
+        "ports": [
+          {
+            "id": "in",
+            "direction": "in"
+          },
+          {
+            "id": "out",
+            "direction": "out"
+          }
+        ],
+        "team": "ai-platform",
+        "card": {
+          "purpose": "Plugin request-label and dispatch adapter; a fictional event-flow abstraction, not production code.",
+          "owner": "ai-platform",
+          "schedule": "Continuous synthetic traffic; no external network calls",
+          "quirks": [
+            "Counters are simulation events, not model tokens or billed currency."
+          ]
+        }
+      }
+    },
+    {
+      "id": "policy-gate",
+      "use": "builtin/gate@1",
+      "title": "Plugin policy hold boundary",
+      "layout": {
+        "col": 2,
+        "row": 3
+      },
+      "props": {
+        "target": "plugin-dispatch",
+        "holds": {
+          "source": [
+            "automated"
+          ],
+          "task": [
+            "payments"
+          ]
+        },
+        "engaged": 1,
+        "ports": [
+          {
+            "id": "in",
+            "direction": "in"
+          },
+          {
+            "id": "out",
+            "direction": "out"
+          }
+        ],
+        "team": "ai-platform",
+        "card": {
+          "purpose": "Plugin policy hold boundary; a fictional event-flow abstraction, not production code.",
+          "owner": "ai-platform",
+          "schedule": "Continuous synthetic traffic; no external network calls",
+          "quirks": [
+            "Counters are simulation events, not model tokens or billed currency."
+          ]
+        }
+      }
+    },
+    {
+      "id": "model-egress",
+      "use": "builtin/external_api@1",
+      "title": "Synthetic model completion endpoint",
+      "layout": {
+        "col": 3,
+        "row": 3
+      },
+      "props": {
+        "key_version": 1,
+        "inbound": {
+          "to": "completion-events",
+          "reply_bp": 10000,
+          "reply_lag_min": 1,
+          "bounce_bp": 0
+        },
+        "ports": [
+          {
+            "id": "in",
+            "direction": "in"
+          },
+          {
+            "id": "out",
+            "direction": "out"
+          }
+        ],
+        "team": "vendor-operations",
+        "card": {
+          "purpose": "Synthetic model completion endpoint; a fictional event-flow abstraction, not production code.",
+          "owner": "vendor-operations",
+          "schedule": "Continuous synthetic traffic; no external network calls",
+          "quirks": [
+            "Counters are simulation events, not model tokens or billed currency."
+          ]
+        }
+      }
+    },
+    {
+      "id": "completion-events",
+      "use": "builtin/queue@1",
+      "title": "Completion handoff event inbox",
+      "layout": {
+        "col": 4,
+        "row": 3
+      },
+      "props": {
+        "rate_per_min": 0,
+        "first_id": 20001,
+        "max_attempts": 3,
+        "ports": [
+          {
+            "id": "in",
+            "direction": "in"
+          },
+          {
+            "id": "out",
+            "direction": "out"
+          }
+        ],
+        "team": "ai-platform",
+        "card": {
+          "purpose": "Completion handoff event inbox; a fictional event-flow abstraction, not production code.",
+          "owner": "ai-platform",
+          "schedule": "Continuous synthetic traffic; no external network calls",
+          "quirks": [
+            "Counters are simulation events, not model tokens or billed currency."
+          ]
+        }
+      }
+    },
+    {
+      "id": "pi-event-adapter",
+      "use": "builtin/worker@1",
+      "title": "Pi integration completion handoff adapter",
+      "layout": {
+        "col": 5,
+        "row": 3
+      },
+      "props": {
+        "source": "completion-events",
+        "target": "continuation-ready",
+        "batch_per_min": 20,
+        "ports": [
+          {
+            "id": "in",
+            "direction": "in"
+          },
+          {
+            "id": "out",
+            "direction": "out"
+          }
+        ],
+        "team": "ai-platform",
+        "card": {
+          "purpose": "Pi integration completion handoff adapter; a fictional event-flow abstraction, not production code.",
+          "owner": "ai-platform",
+          "schedule": "Continuous synthetic traffic; no external network calls",
+          "quirks": [
+            "Counters are simulation events, not model tokens or billed currency."
+          ]
+        }
+      }
+    },
+    {
+      "id": "continuation-ready",
+      "use": "builtin/outbox@1",
+      "title": "Ready continuation work records",
+      "layout": {
+        "col": 6,
+        "row": 3
+      },
+      "props": {
+        "rate_per_min": 0,
+        "first_id": 30001,
+        "ports": [
+          {
+            "id": "in",
+            "direction": "in"
+          },
+          {
+            "id": "out",
+            "direction": "out"
+          }
+        ],
+        "team": "ai-platform",
+        "card": {
+          "purpose": "Ready continuation work records; a fictional event-flow abstraction, not production code.",
+          "owner": "ai-platform",
+          "schedule": "Continuous synthetic traffic; no external network calls",
+          "quirks": [
+            "Counters are simulation events, not model tokens or billed currency."
+          ]
+        }
+      }
+    },
+    {
+      "id": "usage-events",
+      "use": "builtin/outbox@1",
+      "title": "Synthetic provider usage records",
+      "layout": {
+        "col": 0,
+        "row": 4
+      },
+      "props": {
+        "rate_per_min": 4,
+        "first_id": 40001,
+        "max_attempts": 3,
+        "ports": [
+          {
+            "id": "in",
+            "direction": "in"
+          },
+          {
+            "id": "out",
+            "direction": "out"
+          }
+        ],
+        "team": "vendor-operations",
+        "card": {
+          "purpose": "Synthetic provider usage records; a fictional event-flow abstraction, not production code.",
+          "owner": "vendor-operations",
+          "schedule": "Continuous synthetic traffic; no external network calls",
+          "quirks": [
+            "Counters are simulation events, not model tokens or billed currency."
+          ]
+        }
+      }
+    },
+    {
+      "id": "usage-normalizer",
+      "use": "builtin/worker@1",
+      "title": "Provider usage normalization adapter",
+      "layout": {
+        "col": 1,
+        "row": 4
+      },
+      "props": {
+        "source": "usage-events",
+        "target": "usage-sink",
+        "batch_per_min": 20,
+        "ports": [
+          {
+            "id": "in",
+            "direction": "in"
+          },
+          {
+            "id": "out",
+            "direction": "out"
+          }
+        ],
+        "team": "ai-platform",
+        "card": {
+          "purpose": "Provider usage normalization adapter; a fictional event-flow abstraction, not production code.",
+          "owner": "ai-platform",
+          "schedule": "Continuous synthetic traffic; no external network calls",
+          "quirks": [
+            "Counters are simulation events, not model tokens or billed currency."
+          ]
+        }
+      }
+    },
+    {
+      "id": "usage-sink",
+      "use": "builtin/external_api@1",
+      "title": "Normalized usage intake",
+      "layout": {
+        "col": 2,
+        "row": 4
+      },
+      "props": {
+        "key_version": 1,
+        "ports": [
+          {
+            "id": "in",
+            "direction": "in"
+          },
+          {
+            "id": "out",
+            "direction": "out"
+          }
+        ],
+        "team": "finops",
+        "card": {
+          "purpose": "Normalized usage intake; a fictional event-flow abstraction, not production code.",
+          "owner": "finops",
+          "schedule": "Continuous synthetic traffic; no external network calls",
+          "quirks": [
+            "Counters are simulation events, not model tokens or billed currency."
+          ]
+        }
+      }
+    }
+  ],
+  "connectors": [
+    {
+      "id": "tasks",
+      "from": "pi-runtime.tasks_out",
+      "to": "routing-plugin.tasks_in",
+      "kind": "query"
+    },
+    {
+      "id": "results",
+      "from": "routing-plugin.results_out",
+      "to": "pi-runtime.results_in",
+      "kind": "query"
+    },
+    {
+      "id": "groq-requests",
+      "from": "routing-plugin.requests_out",
+      "to": "groq.requests_in",
+      "kind": "query"
+    },
+    {
+      "id": "groq-responses",
+      "from": "groq.responses_out",
+      "to": "routing-plugin.responses_in",
+      "kind": "query"
+    },
+    {
+      "id": "groq-usage",
+      "from": "groq.usage_out",
+      "to": "cost-dashboard.usage_in",
+      "kind": "stream"
+    },
+    {
+      "id": "openrouter-usage",
+      "from": "openrouter.usage_out",
+      "to": "cost-dashboard.usage_in",
+      "kind": "stream"
+    },
+    {
+      "id": "meter-alerts",
+      "from": "cost-dashboard.alerts_out",
+      "to": "alerts.in",
+      "kind": "stream"
+    },
+    {
+      "id": "policy-dependency",
+      "from": "policy-store.policy_out",
+      "to": "decision-traces.in",
+      "kind": "query"
+    },
+    {
+      "id": "rule-advice",
+      "from": "rule-engine.recommendation_out",
+      "to": "decision-traces.in",
+      "kind": "query"
+    },
+    {
+      "id": "feature-advice",
+      "from": "feature-engine.recommendation_out",
+      "to": "decision-traces.in",
+      "kind": "query"
+    },
+    {
+      "id": "route-evidence",
+      "from": "decision-traces.view_out",
+      "to": "route-command.in",
+      "kind": "query"
+    },
+    {
+      "id": "ci-results",
+      "from": "ci.result_out",
+      "to": "decision-traces.in",
+      "kind": "query"
+    },
+    {
+      "id": "adapted-1",
+      "from": "route-requests.out",
+      "to": "plugin-dispatch.in",
+      "kind": "stream",
+      "protocol": "sqs"
+    },
+    {
+      "id": "adapted-2",
+      "from": "policy-gate.out",
+      "to": "plugin-dispatch.in",
+      "kind": "stream",
+      "protocol": "grpc"
+    },
+    {
+      "id": "adapted-3",
+      "from": "plugin-dispatch.out",
+      "to": "model-egress.in",
+      "kind": "stream",
+      "protocol": "rest"
+    },
+    {
+      "id": "adapted-4",
+      "from": "model-egress.out",
+      "to": "completion-events.in",
+      "kind": "stream",
+      "protocol": "webhook"
+    },
+    {
+      "id": "adapted-5",
+      "from": "completion-events.out",
+      "to": "pi-event-adapter.in",
+      "kind": "stream",
+      "protocol": "sqs"
+    },
+    {
+      "id": "adapted-6",
+      "from": "pi-event-adapter.out",
+      "to": "continuation-ready.in",
+      "kind": "stream",
+      "protocol": "sqs"
+    },
+    {
+      "id": "adapted-7",
+      "from": "usage-events.out",
+      "to": "usage-normalizer.in",
+      "kind": "stream",
+      "protocol": "sqs"
+    },
+    {
+      "id": "adapted-8",
+      "from": "usage-normalizer.out",
+      "to": "usage-sink.in",
+      "kind": "stream",
+      "protocol": "rest"
+    },
+    {
+      "id": "adapted-9",
+      "from": "ci.result_out",
+      "to": "usage-normalizer.in",
+      "kind": "stream",
+      "protocol": "grpc"
+    }
+  ],
+  "context": {
+    "company": {
+      "name": "Copperline",
+      "fictional": true,
+      "location": "Toronto, Canada",
+      "industry": "payments",
+      "engineers": 220
+    },
+    "purpose": "Three routing-related interim scenarios on the existing Copperline world. Event-flow units are explicit simulation abstractions. No real provider calls, plugin implementation, publication or benchmark execution.",
+    "ownership": {
+      "pi-runtime": "ai-platform",
+      "routing-plugin": "ai-platform",
+      "groq": "vendor-operations",
+      "openrouter": "vendor-operations",
+      "policy-store": "ai-platform",
+      "rule-engine": "ai-platform",
+      "feature-engine": "ai-platform",
+      "route-command": "ai-platform",
+      "decision-traces": "ai-platform",
+      "ci": "dev-productivity",
+      "cost-dashboard": "finops",
+      "alerts": "sre",
+      "route-requests": "ai-platform",
+      "plugin-dispatch": "ai-platform",
+      "policy-gate": "ai-platform",
+      "model-egress": "vendor-operations",
+      "completion-events": "ai-platform",
+      "pi-event-adapter": "ai-platform",
+      "continuation-ready": "ai-platform",
+      "usage-events": "vendor-operations",
+      "usage-normalizer": "ai-platform",
+      "usage-sink": "finops"
+    },
+    "evidence_commit": "e557ef0b186486edf76873066eec555ba134b84c",
+    "boundaries": [
+      "All Copperline services, responsibilities, numeric simulation quotas and workload are fictional.",
+      "Only source-pinned foundation switching/effort/usage behavior is verified; full router features remain planned.",
+      "Commercial reference USD prices and actual provider charges are documented in kb-prices; stock simulator monetary counters must not be treated as either.",
+      "The generic provider model does not implement real cache creation/expiry/compaction/effort effects. Cached share=0 does not establish provider cache support.",
+      "The stock single-output router is wired to Groq only; OpenRouter is an observable reserve component with an outgoing usage feed, not an implemented cross-provider dispatch path. Live real cross-provider switching is evidenced separately by foundation traces.",
+      "Rule and feature engines, /route, CI, trace aggregation and alert desk units are descriptive surfaces; unit dependency wires do not implement their planned algorithms.",
+      "Added built-in event-flow units model policy-controlled dispatch inside the plugin, completion handoff in the Pi/provider integration, and provider-usage normalization. They do not execute Pi, call real providers or establish actual cache support or charges.",
+      "The completion handoff models delivery of a synthetic event, not Pi turn_end or native context management. The normalized usage field model is categorical, not a real token or monetary calculator."
+    ],
+    "sources": [
+      {
+        "alias": "Swan compose guide",
+        "path": "docs/agents/connect-mcp.md#compose-a-world-from-units-and-composed-components"
+      },
+      {
+        "alias": "Swan assignment guidance",
+        "path": "docs/help/scenarios-to-write.md#write-your-scenario"
+      },
+      {
+        "alias": "Groq commercial reference",
+        "url": "https://console.groq.com/docs/model/openai/gpt-oss-20b",
+        "accessed": "2026-12-08"
+      },
+      {
+        "alias": "OpenRouter selected free endpoint",
+        "url": "https://openrouter.ai/nvidia/nemotron-3-ultra-550b-a55b:free",
+        "accessed": "2026-12-08"
+      },
+      {
+        "alias": "Foundation success",
+        "path": "runs/foundation-dCFyjTjQ/"
+      },
+      {
+        "alias": "Foundation failure",
+        "path": "runs/foundation-VFjJb4d7/"
+      }
+    ]
+  }
+}
+

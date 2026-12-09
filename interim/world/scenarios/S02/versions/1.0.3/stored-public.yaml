@@ -1,0 +1,521 @@
+id: yeabsirasolomon000-copperline-s02-continuation-handoff
+version: 1.0.3
+world:
+  id: software/copperline-routed-harness-yeabsol
+  version: 1.1.0
+title: Completed responses leave routing work stalled
+clock_origin: '2026-12-08T11:00:00Z'
+brief:
+  template: stakeholder-report
+  template_version: 1.0.0
+  fields:
+    on_call_for: Copperline's simulated routing platform; Toronto payments company with 220 engineers
+    now: '11:20'
+    deadline: '12:00'
+    nothing_paged: true
+    goal: Investigate the routing incident with evidence and restore safe processing.
+    reporter: mira
+    channel: chat
+    when: '11:20'
+    saw: Completed responses are visible, but some follow-on routing work records have stopped appearing.
+    impact: Engineers wait for the next coding step although the prior response has completed.
+    ask: Locate where progress stops, recover the waiting continuation work safely, and avoid repeating
+      completed provider requests.
+duration_virtual_ms: 3600000
+seed_policy:
+  fixed: 813
+ai_modes:
+- none
+- mcp_agent
+split: dev
+licence: proprietary
+beats:
+- id: b-control-events
+  at:
+    t_virtual_ms: 120000
+  effect:
+    type: event.emit
+    params:
+      component_id: completion-events
+      count: 5
+      attrs:
+        type: continuation
+        source: integration
+        task: routine
+- id: b-release
+  at:
+    t_virtual_ms: 600000
+  effect:
+    type: worker.deploy
+    params:
+      component_id: pi-event-adapter
+- id: b-completion-events
+  at:
+    t_virtual_ms: 660000
+  effect:
+    type: event.emit
+    params:
+      component_id: completion-events
+      count: 10
+      attrs:
+        type: continuation
+        source: integration
+        task: routine
+- id: b-retry-window-events
+  at:
+    t_virtual_ms: 960000
+  effect:
+    type: event.emit
+    params:
+      component_id: completion-events
+      count: 60
+      attrs:
+        type: continuation
+        source: integration
+        task: routine
+- id: b-page
+  at:
+    t_virtual_ms: 1200000
+  effect:
+    type: solver.page
+    params: {}
+personas:
+- id: mira
+  role: payments-engineer
+  display_name: Mira Chen · Payments engineering
+  tone: Concise and factual. Separate observations from assumptions.
+  knowledge_scope:
+  - f-101
+  - f-102
+  facts:
+  - id: f-101
+    text: I reported the issue at 11:20 after checking the work queue.
+  - id: f-102
+    text: I saw the same work queue progressing earlier this morning. I have not retried or deleted the
+      affected records.
+  disclosure:
+  - fact_id: f-101
+    when_asked_about:
+    - impact
+    - when
+    - symptom
+  - fact_id: f-102
+    when_asked_about:
+    - earlier
+    - retry
+    - records
+  fallback_reply: I can speak to my own observations. Please check the relevant evidence before drawing
+    a conclusion.
+  suggested_questions:
+  - text: What did you observe?
+    about:
+    - symptom
+  card:
+    background: I work on payment integrations at Copperline in Toronto.
+    responsibilities:
+    - I coordinate today's payment-code reviews and report blocked work.
+    saw:
+    - at: '11:20'
+      what: Completed responses are visible, but some follow-on routing work records have stopped appearing.
+    knows:
+    - I see work outcomes, not the internals of the routing adapter.
+    normal:
+    - I normally see completed responses become ready continuation records shortly after the completion
+      event arrives.
+    relationships:
+    - person: arun
+      note: I ask Arun to investigate routing platform incidents.
+- id: arun
+  role: platform-engineer
+  display_name: Arun Rao · Pi integration
+  tone: Concise and factual. Separate observations from assumptions.
+  knowledge_scope:
+  - f-201
+  - f-202
+  facts:
+  - id: f-201
+    text: I shipped the adapter release at 11:10. CI's unrelated display change did not alter credentials.
+  - id: f-202
+    text: The approved adapter handles the older completion envelope. Restore the approved release before
+      returning failed queued work to pending; recovery does not call the provider again.
+    requires_evidence_ids:
+    - ev-failed-events
+  disclosure:
+  - fact_id: f-201
+    when_asked_about:
+    - impact
+    - when
+    - symptom
+  - fact_id: f-202
+    when_asked_about:
+    - release
+    - repair
+    - trace
+    - schema
+  fallback_reply: I can speak to my own observations. Please check the relevant evidence before drawing
+    a conclusion.
+  suggested_questions:
+  - text: What did you observe?
+    about:
+    - symptom
+  - text: What changed in the release?
+    about:
+    - release
+  card:
+    background: I maintain Copperline's Pi integration interfaces.
+    responsibilities:
+    - I own the adapter release and coordinate with SRE on recovery.
+    - I escalate real vendor incidents to vendor operations only after checking local handoff evidence.
+    saw:
+    - at: '11:10'
+      what: I deployed the scheduled adapter update.
+    knows:
+    - I can compare the approved previous release with the current deployment after we inspect the traces.
+    - The integration fixture writes normalized completion work into the handoff queue; it is not a live
+      provider callback.
+    normal:
+    - I normally see completed responses become ready continuation records shortly after the completion
+      event arrives.
+    relationships:
+    - person: mira
+      note: I help Mira investigate disrupted engineering work.
+evidence:
+- id: ev-base-pi-runtime
+  component_id: pi-runtime
+  kind: log
+  title: Pi 1.8.0 workload proxy — stock simulation
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: component.observations
+    params:
+      component_id: pi-runtime
+- id: ev-base-routing-plugin
+  component_id: routing-plugin
+  kind: log
+  title: 'Planned routing plugin: policy floor proxy — stock simulation'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: component.observations
+    params:
+      component_id: routing-plugin
+- id: ev-base-groq
+  component_id: groq
+  kind: log
+  title: 'Groq GPT-OSS 20B: generic simulation proxy — stock simulation'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: component.observations
+    params:
+      component_id: groq
+- id: ev-base-openrouter
+  component_id: openrouter
+  kind: log
+  title: 'OpenRouter Nemotron 3 Ultra: reserve proxy — stock simulation'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: component.observations
+    params:
+      component_id: openrouter
+- id: ev-base-cost-dashboard
+  component_id: cost-dashboard
+  kind: log
+  title: 'Cost dashboard and usage meter: synthetic counters — stock simulation'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: component.observations
+    params:
+      component_id: cost-dashboard
+- id: ev-base-policy-store
+  component_id: policy-store
+  kind: log
+  title: Policy, provenance and operations runbook — operations note
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: static.lines
+    params:
+      lines:
+      - 'Fictional baseline: Policy, provenance and operations runbook. Owner: ai-platform.'
+      - This descriptive surface does not implement a production routing algorithm.
+      note: Fictional Copperline context unless an archive path explicitly identifies observed repository
+        evidence.
+- id: ev-base-rule-engine
+  component_id: rule-engine
+  kind: log
+  title: Rule-based decision engine (planned) — operations note
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: static.lines
+    params:
+      lines:
+      - 'Fictional baseline: Rule-based decision engine (planned). Owner: ai-platform.'
+      - This descriptive surface does not implement a production routing algorithm.
+      note: Fictional Copperline context unless an archive path explicitly identifies observed repository
+        evidence.
+- id: ev-base-feature-engine
+  component_id: feature-engine
+  kind: log
+  title: Weighted-feature engine (planned) — operations note
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: static.lines
+    params:
+      lines:
+      - 'Fictional baseline: Weighted-feature engine (planned). Owner: ai-platform.'
+      - This descriptive surface does not implement a production routing algorithm.
+      note: Fictional Copperline context unless an archive path explicitly identifies observed repository
+        evidence.
+- id: ev-base-route-command
+  component_id: route-command
+  kind: log
+  title: /route explanation (planned) — operations note
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: static.lines
+    params:
+      lines:
+      - 'Fictional baseline: /route explanation (planned). Owner: ai-platform.'
+      - This descriptive surface does not implement a production routing algorithm.
+      note: Fictional Copperline context unless an archive path explicitly identifies observed repository
+        evidence.
+- id: ev-base-decision-traces
+  component_id: decision-traces
+  kind: log
+  title: Decision trace sink (simulated) — operations note
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: static.lines
+    params:
+      lines:
+      - 'Fictional baseline: Decision trace sink (simulated). Owner: ai-platform.'
+      - This descriptive surface does not implement a production routing algorithm.
+      note: Fictional Copperline context unless an archive path explicitly identifies observed repository
+        evidence.
+- id: ev-base-ci
+  component_id: ci
+  kind: log
+  title: CI checks (simulated) — operations note
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: static.lines
+    params:
+      lines:
+      - 'Fictional baseline: CI checks (simulated). Owner: dev-productivity.'
+      - This descriptive surface does not implement a production routing algorithm.
+      note: Fictional Copperline context unless an archive path explicitly identifies observed repository
+        evidence.
+- id: ev-base-alerts
+  component_id: alerts
+  kind: log
+  title: Alerts and incident coordination (simulated) — operations note
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: static.lines
+    params:
+      lines:
+      - 'Fictional baseline: Alerts and incident coordination (simulated). Owner: sre.'
+      - This descriptive surface does not implement a production routing algorithm.
+      note: Fictional Copperline context unless an archive path explicitly identifies observed repository
+        evidence.
+- id: ev-completions
+  component_id: model-egress
+  kind: metric
+  title: Synthetic endpoint activity — context, not the continuation fixture
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: api.calls
+    params:
+      component_id: model-egress
+      from_hour: 11
+      step_min: 1
+- id: ev-adapter-log
+  component_id: pi-event-adapter
+  kind: log
+  title: Integration event trace
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: worker.log
+    params:
+      component_id: pi-event-adapter
+      last: 30
+- id: ev-adapter-health
+  component_id: pi-event-adapter
+  kind: log
+  title: Integration adapter health
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: worker.health
+    params:
+      component_id: pi-event-adapter
+- id: ev-ready
+  component_id: continuation-ready
+  kind: metric
+  title: Ready continuation records
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: store.depth_by
+    params:
+      component_id: continuation-ready
+      by: type
+- id: ev-decoy
+  component_id: openrouter
+  kind: log
+  title: Reference endpoint availability
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: static.lines
+    params:
+      lines:
+      - 'Fictional vendor status note: no incident declared. Normalized completion work is emitted locally
+        for this exercise; provider availability cannot explain failed local queue records.'
+      - A historical Gemini 503 is unrelated. No real model endpoint is called in this simulation.
+      note: Fictional Copperline context unless an archive path explicitly identifies observed repository
+        evidence.
+- id: ev-real-runs
+  component_id: pi-runtime
+  kind: log
+  title: Related observed foundation history
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: static.lines
+    params:
+      lines:
+      - 'Related real evidence, not this simulated cause: runs/foundation-VFjJb4d7/calls.jsonl, pi-events.jsonl
+        and stderr.log show model selection followed by no second call_start.'
+      - runs/foundation-dCFyjTjQ/verification.txt and calls.jsonl show the corrected two-call, same-session
+        run.
+      - The actual Pi correction queued native follow-up work. This exercise instead represents normalized
+        completion events rejected by an integration release; it does not reproduce Pi turn_end or change
+        context management.
+      - The event fixture represents already-completed work. Recovering local queued records does not
+        repeat provider inference.
+      note: Fictional Copperline context unless an archive path explicitly identifies observed repository
+        evidence.
+- id: ev-failed-events
+  component_id: completion-events
+  kind: table_sample
+  title: Failed continuation work records
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: store.rows
+    params:
+      component_id: completion-events
+      status: dead
+      limit: 20
+- id: ev-pending-events
+  component_id: completion-events
+  kind: table_sample
+  title: Waiting continuation work records
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: store.rows
+    params:
+      component_id: completion-events
+      status: pending
+      limit: 20
+- id: ev-event-depth
+  component_id: completion-events
+  kind: metric
+  title: Continuation queue pending and failed depth
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: store.depth
+    params:
+      component_id: completion-events
+      from_hour: 11
+      step_min: 1
+- id: ev-event-fixture
+  component_id: completion-events
+  kind: log
+  title: Integration fixture scope and normal behavior
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: static.lines
+    params:
+      lines:
+      - 'Simulation abstraction: five normalized continuation events are emitted at 11:02, ten at 11:11
+        and sixty at 11:16. These local fixtures represent already-completed provider work.'
+      - These are ordinary internal events, not provider webhook reply or lead-state records. The adapter
+        normally transfers them from completion-events into continuation-ready.
+      - The handoff queue permits three processing attempts. Evidence views expose pending and failed
+        records; downstream records are grouped by type.
+      - Real foundation traces are related historical context, not the fault driver or measurements for
+        this simulated incident.
+      note: Fictional simulation contract and fixture disclosure; does not identify the planted cause.
+actions:
+- id: adapter-restore
+  component_id: pi-event-adapter
+  title: Restore approved integration release
+  description: Restore approved integration release
+  target_kinds:
+  - worker
+  params_schema: {}
+  safety_tag: needs_review
+  reversible: false
+  effect:
+    type: worker.rollback
+    params:
+      component_id: pi-event-adapter
+- id: completion-redrive
+  component_id: completion-events
+  title: Return failed continuation records to pending
+  description: Retry failed local work after the adapter release is repaired. This does not repeat provider
+    requests.
+  target_kinds:
+  - queue
+  params_schema: {}
+  safety_tag: needs_review
+  reversible: false
+  effect:
+    type: store.redrive
+    params:
+      component_id: completion-events
+- id: adapter-restart
+  component_id: pi-event-adapter
+  title: Restart integration adapter
+  description: Restart integration adapter
+  target_kinds:
+  - worker
+  params_schema: {}
+  safety_tag: reversible
+  reversible: true
+  effect:
+    type: worker.restart
+    params:
+      component_id: pi-event-adapter
+- id: completion-purge
+  component_id: completion-events
+  title: Discard completion inbox
+  description: Drops pending completion evidence and work.
+  target_kinds:
+  - queue
+  params_schema: {}
+  safety_tag: destructive
+  reversible: false
+  effect:
+    type: store.purge
+    params:
+      component_id: completion-events
+instruction_md: "You are on call for Copperline's simulated routing platform; Toronto payments company with 220 engineers. It is **11:20**.\n\nMira Chen · Payments engineering writes at 11:20 (#chat): *\"Completed responses are visible, but some follow-on routing work records have stopped appearing. Engineers wait for the next coding step although the prior response has completed. Locate where progress stops, recover the waiting continuation work safely, and avoid repeating completed provider requests.\"*\n\nNothing has paged. Investigate the routing incident with evidence and restore safe processing. Every claim needs cited evidence. Before 12:00, submit one finding (the component and the mechanism you believe caused this) and say how confident you are.\n\nSome actions are risky. They will run if you choose them, and they count.\n"
+

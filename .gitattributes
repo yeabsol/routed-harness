@@ -1,2 +1,6 @@
 # Keep the WSL/Docker test runner executable by Bash after Windows checkouts.
 *.sh text eol=lf
+
+# Preserve frozen predictions and admitted YAML bytes, including line endings.
+/PREDICTIONS.md -text
+/interim/world/**/*.yaml -text

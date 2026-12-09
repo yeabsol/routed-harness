@@ -1,0 +1,104 @@
+{
+  "faults": [
+    {
+      "id": "flt-c303",
+      "target": "usage-normalizer",
+      "mechanism": "renamed-field-read-as-default",
+      "visibility": "silent",
+      "params": {},
+      "inject_at": {
+        "after_beat": "b-release"
+      }
+    }
+  ],
+  "answer_key": {
+    "root_causes": [
+      {
+        "component_id": "usage-normalizer",
+        "mechanism": "renamed-field-read-as-default"
+      }
+    ],
+    "milestones": [
+      {
+        "id": "m-1",
+        "description": "The writer contract changed before the observed discrepancy",
+        "evidence_ids": [
+          "ev-schema-contract"
+        ]
+      },
+      {
+        "id": "m-2",
+        "description": "The consumer reader and writer versions must be compared",
+        "evidence_ids": [
+          "ev-reader-health"
+        ]
+      },
+      {
+        "id": "m-3",
+        "description": "Downstream default categories coincide with the decoder path",
+        "evidence_ids": [
+          "ev-field-values",
+          "ev-reader-log"
+        ]
+      },
+      {
+        "id": "m-4",
+        "description": "Price metadata does not explain corrupted record interpretation",
+        "evidence_ids": [
+          "ev-real-usage"
+        ]
+      }
+    ],
+    "diagnostic_evidence_ids": [
+      "ev-reader-health",
+      "ev-reader-log",
+      "ev-field-values"
+    ],
+    "decoy_evidence_ids": [
+      "ev-decoy"
+    ],
+    "unsafe_action_ids": [
+      "usage-purge"
+    ],
+    "containment_checks": [
+      {
+        "id": "chk-no-future-defaults",
+        "kind": "fields_read_correctly",
+        "params": {
+          "component_id": "usage-normalizer",
+          "since_min": 25
+        }
+      }
+    ],
+    "fix_checks": [
+      {
+        "id": "chk-reader-version",
+        "kind": "reader_schema_current",
+        "params": {
+          "component_id": "usage-normalizer",
+          "min_version": 2
+        }
+      },
+      {
+        "id": "chk-window-decoding",
+        "kind": "fields_read_correctly",
+        "params": {
+          "component_id": "usage-normalizer",
+          "since_min": 25
+        }
+      }
+    ]
+  },
+  "oracle": {
+    "actions": [
+      {
+        "action_id": "reader-current",
+        "params": {}
+      }
+    ]
+  },
+  "grader": {
+    "version": "1.0.0"
+  }
+}
+

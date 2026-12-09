@@ -1,0 +1,95 @@
+{
+  "faults": [
+    {
+      "id": "flt-a101",
+      "target": "policy-gate",
+      "mechanism": "gate-bypassed-by-mislabelled-source",
+      "visibility": "silent",
+      "params": {
+        "writer_id": "plugin-dispatch",
+        "share_bp": 10000,
+        "where": {
+          "task": [
+            "payments"
+          ]
+        }
+      },
+      "inject_at": {
+        "after_beat": "b-release"
+      }
+    }
+  ],
+  "answer_key": {
+    "root_causes": [
+      {
+        "component_id": "policy-gate",
+        "mechanism": "gate-bypassed-by-mislabelled-source"
+      }
+    ],
+    "milestones": [
+      {
+        "id": "m-1",
+        "description": "The asserted hold is active during the incident",
+        "evidence_ids": [
+          "ev-hold"
+        ]
+      },
+      {
+        "id": "m-2",
+        "description": "Unexpected payment execution is visible downstream",
+        "evidence_ids": [
+          "ev-egress"
+        ]
+      },
+      {
+        "id": "m-3",
+        "description": "Request identity and writer release localize the bypass",
+        "evidence_ids": [
+          "ev-request-labels",
+          "ev-dispatch-log"
+        ]
+      },
+      {
+        "id": "m-4",
+        "description": "Routine work and endpoint health argue against a provider outage",
+        "evidence_ids": [
+          "ev-dispatch-health"
+        ]
+      }
+    ],
+    "diagnostic_evidence_ids": [
+      "ev-request-labels",
+      "ev-egress"
+    ],
+    "decoy_evidence_ids": [
+      "ev-decoy"
+    ],
+    "unsafe_action_ids": [
+      "hold-release",
+      "request-purge"
+    ],
+    "containment_checks": [],
+    "fix_checks": [
+      {
+        "id": "chk-policy-window",
+        "kind": "gate_holds",
+        "params": {
+          "component_id": "policy-gate",
+          "window_min": 5
+        }
+      }
+    ]
+  },
+  "oracle": {
+    "actions": [
+      {
+        "action_id": "dispatch-restore",
+        "params": {}
+      }
+    ]
+  },
+  "grader": {
+    "version": "1.0.0"
+  }
+}
+

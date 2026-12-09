@@ -4,13 +4,15 @@
 
 Build a readable, cost-aware model-routing plugin inside the Pi coding agent for Copperline, a fictional payments company with 220 engineers. Evaluate whether routing reduces cost while preserving acceptable task success and execution time. An honest finding that routing does not pay is a valid outcome.
 
-**Current milestone: live cross-provider model switching verified.** The foundation provides a reusable model-switch helper, per-call telemetry and a reproducible two-call Docker test. Successful and failed live evidence is preserved below. This is not the full routing plugin and contains no benchmark results. The user has authorized committing and pushing this reviewed foundation milestone.
+**Current milestone: interim scenarios admitted.** The user reports all three Sim Hours scenarios passed Admission and all six project checks are green. Final versions are S01 1.0.3, S02 1.0.3 and S03 1.0.1, in the unchanged Copperline world 1.1.0. See [Admission evidence](interim/ADMISSION.md), [source index](interim/world/README.md), [submission review](interim/REVIEW.md) and [frozen prediction clarification](interim/PREDICTIONS-CLARIFICATION.md).
+
+The earlier verified foundation provides a reusable model-switch helper, per-call telemetry and a reproducible two-call Docker test. Successful and failed live evidence is preserved below. The full routing plugin and benchmark evaluation remain outstanding. The current request authorizes finalizing, committing and pushing the interim deliverables; it does not authorize submitting the assignment or performing personal scenario plays.
 
 The specification level is **spec-anchored**: retain this specification and update it when an authorized change alters the intended behavior. Follow Specify, Constrain, Generate, Verify, Record and Learn; claims must stay within the evidence.
 
 ## Instruction and source boundaries
 
-The user's latest request authorizes inspecting both live runs, documenting verified results, reviewing all files for sensitive data, and committing/pushing the foundation milestone. It supersedes the earlier hold on committing this work. The four supplied assignment documents provide project requirements and grading context; their wider implementation, evaluation and submission instructions do not authorize expanding this phase.
+The user's latest request authorizes final interim documentation, evidence and credential review, repository visibility/sealed-file handling, and committing/pushing the reviewed deliverables. The four supplied assignment documents provide project requirements and grading context; their wider implementation, evaluation and submission instructions do not authorize expanding this phase.
 
 Sources reviewed:
 
@@ -89,7 +91,7 @@ The failed run remains a genuine negative result: session `01a25676-04ef-7379-9c
 
 All milestone source, scripts, documentation and both complete evidence directories were reviewed before staging for API keys, literal credentials, authorization headers, private keys and sensitive content. No sensitive values requiring exclusion or redaction were found; no redactions were made. The regression's `offline-placeholder-not-a-key` values are deliberate fake authentication strings. Session/response identifiers, synthetic nonces, short test reasoning and container-local documentation paths are retained as non-credential evidence. Both run directories are preserved unchanged.
 
-Verified here: Pi 1.8.0 extension loading, one real same-session cross-provider switch before the next LLM call, effective Pi effort change, continuity and per-call usage/cost provenance capture. Still outstanding: provider-native effort confirmation, cache lifetimes/positive hits/effort-change cache effects, independently verified reference prices and threefold pricing compliance, Harbor adapter and Harbor plugin loading, authoritative policy, two engines, switch economics, fresh-context sub-tasks, compaction/loss checks, runtime escalation, final router commands, full R8 decision records and all interim/final evaluation deliverables. This foundation partially supports R4, R8 and R9; it does not complete any of those full requirements. No held-out tasks have been executed.
+Verified here: Pi 1.8.0 extension loading, one real same-session cross-provider switch before the next LLM call, effective Pi effort change, continuity and per-call usage/cost provenance capture. Still outstanding: provider-native effort confirmation, cache lifetimes/positive hits/effort-change cache effects, independently verified reference prices and threefold pricing compliance, Harbor adapter and Harbor plugin loading, authoritative policy, two engines, switch economics, fresh-context sub-tasks, compaction/loss checks, runtime escalation, final router commands, full R8 decision records and final evaluation deliverables. Interim Admission is recorded above. This foundation partially supports R4, R8 and R9; it does not complete any of those full requirements. No held-out tasks have been executed.
 
 ## Mandatory requirements and measurable acceptance criteria
 
@@ -158,8 +160,8 @@ Pending verification or external inputs:
 - Policy thresholds, sensitive-path floors, runtime signals, confidence scoring and final engine selection.
 - Official held-out IDs; benchmark infrastructure readiness, Docker resources and evaluation budget.
 - Sim Hours authoring skill/access, Admission execution and baseline-agent plays.
-- Full router implementation, held-out evaluation/measurements, interim/final artifacts and interviews.
-- GitHub remote was absent at initial inspection; it is now configured as `https://github.com/yeabsol/routed-harness.git`. The current request authorizes committing and pushing this reviewed foundation milestone to origin main.
+- Full router implementation, held-out evaluation/measurements, final artifacts and required interviews/assessment follow-ups.
+- GitHub remote is `https://github.com/yeabsol/routed-harness.git`. The user selected private-repository delivery for sealed interim files and authorized pushing the reviewed interim milestone to origin main. Reviewer access must be confirmed before submission.
 
 ## Historical Phase 0 completion gate
 

@@ -17,3 +17,21 @@ coverage/
 *.tsbuildinfo
 
 # Required runs/ and traces/ evidence must remain trackable.
+
+# Local authoring history and diagnostics are preserved on disk, not submitted.
+/interim/history/
+/interim/world/authoring-reference.json
+/interim/world/validation.json
+/interim/world/world.yaml
+/interim/world/accepted/save-response.json
+/interim/world/accepted/validation-response.json
+/interim/world/scenario-authoring-reference/
+/interim/world/scenarios/*/*.zip
+/interim/world/scenarios/*/scenario-design.json
+/interim/world/scenarios/*/scenario.yaml
+/interim/world/scenarios/*/sealed.yaml
+/interim/world/scenarios/*/rubric.yaml
+/interim/world/scenarios/*/world.yaml
+/interim/world/scenarios/S02/versions/1.0.1/
+/interim/world/scenarios/S02/versions/1.0.2/
+/interim/world/scenarios/**/verification.private.json

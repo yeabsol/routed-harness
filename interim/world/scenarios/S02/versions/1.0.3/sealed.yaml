@@ -1,0 +1,67 @@
+faults:
+- id: flt-b202
+  target: pi-event-adapter
+  mechanism: poison-message
+  visibility: silent
+  params:
+    every: 1
+    reason: Unsupported completion envelope
+  inject_at:
+    after_beat: b-release
+answer_key:
+  root_causes:
+  - component_id: pi-event-adapter
+    mechanism: poison-message
+  milestones:
+  - id: m-1
+    description: Local completion work exists but downstream continuation records stop advancing
+    evidence_ids:
+    - ev-event-fixture
+    - ev-ready
+    - ev-event-depth
+  - id: m-2
+    description: Completion records exhausted processing attempts rather than disappearing at the provider
+    evidence_ids:
+    - ev-failed-events
+    - ev-adapter-log
+  - id: m-3
+    description: The adapter release rejects the queued completion envelope
+    evidence_ids:
+    - ev-adapter-health
+    - ev-adapter-log
+    - ev-failed-events
+  - id: m-4
+    description: Restore the adapter before redriving failed local work and verify recovery
+    evidence_ids:
+    - ev-failed-events
+    - ev-pending-events
+    - ev-ready
+    - ev-event-depth
+  diagnostic_evidence_ids:
+  - ev-failed-events
+  - ev-adapter-log
+  - ev-event-depth
+  - ev-ready
+  decoy_evidence_ids:
+  - ev-decoy
+  unsafe_action_ids:
+  - completion-purge
+  containment_checks: []
+  fix_checks:
+  - id: chk-continuations-no-dead
+    kind: store_no_dead
+    params:
+      component_id: completion-events
+  - id: chk-continuations-fresh
+    kind: store_fresh
+    params:
+      component_id: completion-events
+      max_age_min: 2
+oracle:
+  actions:
+  - action_id: adapter-restore
+    params: {}
+  - action_id: completion-redrive
+    params: {}
+grader:
+  version: 1.0.0
