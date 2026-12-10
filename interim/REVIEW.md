@@ -2,6 +2,8 @@
 
 Finalized December 9, 2026. The user authorized committing and pushing this milestone. No admitted source or world definition was edited, and no personal play or PLAYS.md was created.
 
+Evidence-only update, December 10: the final all-admitted screenshot is now preserved byte-for-byte and linked below. This update changes the screenshot plus four documentation files; all 66 protected world/scenario/prediction files remain unchanged. Its credential-pattern review found no matches and its staged diff check passed. The counts and EOF exceptions in the initial review below describe the original interim commit.
+
 ## Deliverable checklist
 
 | Requirement | Result |
@@ -9,7 +11,7 @@ Finalized December 9, 2026. The user authorized committing and pushing this mile
 | One Copperline software world | Existing 1.1.0, 22 components; original accepted 1.0.0 also preserved as provenance. No new world created. |
 | Exactly three final scenarios | S01 1.0.3, S02 1.0.3, S03 1.0.1; current paths indexed in [world/README.md](world/README.md). |
 | Public/sealed/rubric source files | Final authored triplets retained unchanged. Native stored public readbacks accompany each triplet. Sealed files and rubrics are included only after the user selected private-repository delivery. |
-| Admission | User reports all three passed and all six project checks green. Available screenshots and precise evidence limits are in [ADMISSION.md](ADMISSION.md). No individual report/seed/job detail was invented. |
+| Admission | The [final screenshot](evidence/2026-12-10-final-admission.png), received December 10, directly confirms all three admitted badges and all six green project checks. Precise evidence limits are in [ADMISSION.md](ADMISSION.md). No individual report/seed/job detail was invented. |
 | Mechanism sources | [SOURCES.md](SOURCES.md) cites official contracts and observed foundation runs, distinguishing simulation from observation. |
 | Frozen predictions | Root [PREDICTIONS.md](../PREDICTIONS.md) remains byte-identical, probabilities 0.30/0.20/0.45. [Clarification](PREDICTIONS-CLARIFICATION.md) flags stale metadata and S02's mechanism change without altering the forecast. |
 | Foundation evidence | Failed and successful runs remain preserved unchanged. No benchmark run or new real-provider experiment was performed. |
@@ -29,7 +31,7 @@ The following remain on disk, preserved and ignored rather than deleted: previou
 
 ## Evidence and assessment follow-ups
 
-- The all-green final screenshot mentioned in the latest message was not attached in accessible form. The explicit user report is recorded; preserve the actual image when supplied. Earlier images accurately show S01/S03 passes and S02's earlier failure.
+- The [final all-green screenshot](evidence/2026-12-10-final-admission.png) is now preserved and inspected. It supersedes earlier screenshots for current status; earlier S01/S03 passes and S02's old failure remain historical evidence. Screenshot version labels and individual Admission reports are not displayed.
 - A full per-scenario six-check Admission report was not supplied. Aggregate pass claims are attributed accurately.
 - No program baseline-agent play report was supplied. Baseline evaluation remains a course assessment step; no personal play is required or fabricated.
 - The user completes the Parrot interview and actual assignment submission. Neither has been performed by the agent.

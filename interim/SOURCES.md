@@ -18,7 +18,7 @@ S01 originates within the simulated plugin boundary. S02 originates at the Pi/pr
 - The actual Pi failure was a `turn_end` continuation-boundary rejection; native follow-up work corrected it while keeping the same session and Pi context management. Do not describe the simulated poison-message defect as personally observed.
 - S03's proposed accounting defect is hypothetical. The foundation preserves raw field presence and cost provenance; it is not evidence of an actual accounting error.
 - Groq raw cache fields were absent in the successful trace; OpenRouter explicitly reported zeros. No positive cache hit was observed. Catalog/reference price estimates and actual provider-reported/free-tier charges remain separate. Cache lifetimes, provider-native effort and full threefold commercial pricing compliance remain unresolved.
-- All three website Admission passes and six green project checks are user-reported, with available screenshots described precisely in [ADMISSION.md](ADMISSION.md). No personal play, baseline play, benchmark result or Brier score is asserted.
+- The [final screenshot](evidence/2026-12-10-final-admission.png), received and inspected December 10, directly confirms all three admitted badges and six green project checks. Its version/report limitations are described in [ADMISSION.md](ADMISSION.md). No personal play, baseline play, benchmark result or Brier score is asserted.
 
 ## Full references
 

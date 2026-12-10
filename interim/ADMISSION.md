@@ -1,16 +1,16 @@
 # Copperline interim Admission results
 
-Finalized December 9, 2026. This is an author/reviewer submission record, not solver evidence.
+Finalized December 9, 2026; final screenshot received and verified December 10, 2026. This is an author/reviewer submission record, not solver evidence.
 
 ## Final results
 
-The user reports that all three scenarios passed Admission through the Sim Hours website and that all six project submission checks are green. Native read-only `world_scenarios` confirms the final saved versions and hashes below. No new Admission request was made during finalization.
+The [final website screenshot](evidence/2026-12-10-final-admission.png) directly confirms all three scenarios are admitted and all six project submission checks are green. Previously recorded native read-only `world_scenarios` metadata confirms the final saved versions and hashes below; the screenshot itself does not display version labels. No new Admission request was made to preserve this evidence.
 
 | Case | Scenario ID | Final version | Website Admission |
 | --- | --- | --- | --- |
-| S01 | `yeabsirasolomon000-copperline-s01-policy-bypass` | 1.0.3 | Passed, user-reported; earlier screenshot also confirms admitted status |
-| S02 | `yeabsirasolomon000-copperline-s02-continuation-handoff` | 1.0.3 | Passed, user-reported in the finalization request |
-| S03 | `yeabsirasolomon000-copperline-s03-usage-normalization` | 1.0.1 | Passed, user-reported; earlier screenshot also confirms admitted status |
+| S01 | `yeabsirasolomon000-copperline-s01-policy-bypass` | 1.0.3 | Passed; admitted badge visible in final screenshot |
+| S02 | `yeabsirasolomon000-copperline-s02-continuation-handoff` | 1.0.3 | Passed; admitted badge visible in final screenshot |
+| S03 | `yeabsirasolomon000-copperline-s03-usage-normalization` | 1.0.1 | Passed; admitted badge visible in final screenshot |
 
 Final registry hashes:
 
@@ -25,10 +25,13 @@ Registry `state: draft` is publication state; a website Admission pass does not 
 
 | Evidence | What is directly visible | SHA-256 |
 | --- | --- | --- |
+| [Final Admission screenshot, received December 10](evidence/2026-12-10-final-admission.png) | All three admitted badges and all six green project checks | `16c04983c973c1301bcd63707ac0f7bb1d2b552e66402753e04fb29ed2f1242a` |
 | [S01 screenshot](evidence/2026-12-09-s01-1.0.3-admission.png) | S01 admitted badge and pass toast | `ac1d4121b851fdb8374af5916281d79d101aab59c0686026134f658e2e866edc` |
 | [S01/S03 screenshot](evidence/2026-12-09-s01-s03-admitted-s02-symptom.png) | S01 and S03 admitted; S02's earlier `symptom_not_observed` failure | `ad6c938ebfe9354e2d5ac547b3784a642866f4afc6418ca4eb6abd32a7c22db9` |
 
-The finalization message refers to a new all-green screenshot, but no new image attachment or accessible file was delivered with it. It has not been fabricated or substituted with an older screenshot. Preserving that final screenshot remains an evidence follow-up. The final aggregate pass and six green project checks are currently supported by the user's explicit report. Per-check reports, scores, seeds and job IDs were not supplied; none are invented. Six project submission checks are not represented here as six independently inspected checks inside every Admission report.
+The final screenshot is preserved byte-for-byte from the single image supplied in the December 10 message. Its capture time is not displayed; the filename records receipt date. The earlier images remain historical evidence and are superseded for current status by the final screenshot. The image contains no visible API keys, credentials or personal account details.
+
+The six visible project checks confirm: the newest world compiles; the target domain is software; observability is present through decision-traces; there are 22 components against a minimum of 6; all 3 required scenarios are admitted; and all 3 admitted scenarios have complete sealed halves. The project shows a Submit button, not a submission receipt. Detailed per-scenario Admission reports, scores, seeds and job IDs were not supplied; none are invented. Six green project checks are not six independently inspected internal checks for every scenario.
 
 ## Corrections leading to these versions
 
@@ -44,4 +47,4 @@ The admitted scenario sources, world definitions and frozen predictions are unch
 
 [Prediction clarification](PREDICTIONS-CLARIFICATION.md) records the frozen document's historical version/status wording and S02 simulation mismatch without changing probabilities or scoring criteria.
 
-No personal scenario plays were performed and no `PLAYS.md` was created. No baseline-agent play report was supplied; the program's baseline evaluation and Parrot interview are separate outstanding assessment steps, not fabricated completed work. Submit the repository URL and final interim commit through the assignment workflow after review. The final all-green screenshot should also be retained when supplied.
+All mandatory interim repository artifacts are present: the unchanged world and final scenario triplets under interim/world/, this Admission record and its final screenshot, SOURCES.md, and unchanged root PREDICTIONS.md with its separate clarification. The final screenshot confirms the six platform submission gates are satisfied. No personal scenario plays were performed and no `PLAYS.md` was created. No baseline-agent play report was supplied; the program's baseline evaluation and Parrot interview are separate assessment steps, not fabricated completed work. Confirm reviewer access to the private repository and submit its URL/final commit through the assignment workflow after review. This evidence update does not submit the project.

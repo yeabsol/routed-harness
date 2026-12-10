@@ -4,7 +4,7 @@
 
 Build a readable, cost-aware model-routing plugin inside the Pi coding agent for Copperline, a fictional payments company with 220 engineers. Evaluate whether routing reduces cost while preserving acceptable task success and execution time. An honest finding that routing does not pay is a valid outcome.
 
-**Current milestone: interim scenarios admitted.** The user reports all three Sim Hours scenarios passed Admission and all six project checks are green. Final versions are S01 1.0.3, S02 1.0.3 and S03 1.0.1, in the unchanged Copperline world 1.1.0. See [Admission evidence](interim/ADMISSION.md), [source index](interim/world/README.md), [submission review](interim/REVIEW.md) and [frozen prediction clarification](interim/PREDICTIONS-CLARIFICATION.md).
+**Current milestone: interim scenarios admitted.** The [final screenshot](interim/evidence/2026-12-10-final-admission.png) confirms all three Sim Hours scenarios are admitted and all six project checks are green. Final saved versions are S01 1.0.3, S02 1.0.3 and S03 1.0.1, in the unchanged Copperline world 1.1.0. See [Admission evidence](interim/ADMISSION.md), [source index](interim/world/README.md), [submission review](interim/REVIEW.md) and [frozen prediction clarification](interim/PREDICTIONS-CLARIFICATION.md).
 
 The earlier verified foundation provides a reusable model-switch helper, per-call telemetry and a reproducible two-call Docker test. Successful and failed live evidence is preserved below. The full routing plugin and benchmark evaluation remain outstanding. The current request authorizes finalizing, committing and pushing the interim deliverables; it does not authorize submitting the assignment or performing personal scenario plays.
 
