@@ -1,0 +1,16 @@
+{
+  "piVersion": "1.8.0",
+  "provider": "nvidia",
+  "model": "moonshotai/kimi-k3.1-pro",
+  "mode": "smoke",
+  "effort": "low",
+  "synthetic": false,
+  "nonce": "c9332ff1-fbea-4318-97bc-0da3d7f2d3fd",
+  "minimumOpeningTokens": 33000,
+  "paddingRepeats": 33000,
+  "defaultToolDeclarations": true,
+  "executedToolsRestrictedTo": "fixture read/write/edit",
+  "freeTierUserAttested": true,
+  "billingDashboardVerification": "required after execution",
+  "liveTestStatus": "running"
+}

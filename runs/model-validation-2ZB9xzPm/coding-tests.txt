@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: empty
+ok 1 - empty
+  ---
+  duration_ms: 3.365692
+  type: 'test'
+  ...
+# Subtest: quantities and integer cents
+ok 2 - quantities and integer cents
+  ---
+  duration_ms: 0.698599
+  type: 'test'
+  ...
+# Subtest: zero quantity
+ok 3 - zero quantity
+  ---
+  duration_ms: 0.3965
+  type: 'test'
+  ...
+# Subtest: reject invalid quantity
+ok 4 - reject invalid quantity
+  ---
+  duration_ms: 0.768898
+  type: 'test'
+  ...
+# Subtest: reject fractional cents
+ok 5 - reject fractional cents
+  ---
+  duration_ms: 0.600998
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 237.026836

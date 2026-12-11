@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "models": [
+    {"provider":"google","id":"gemini-3.1-flash-lite","tier":1,"efforts":["medium","high"],"availability":"provisional","route":"free"},
+    {"provider":"nvidia","id":"moonshotai/kimi-k3.1-pro","tier":2,"efforts":["low"],"availability":"provisional","route":"free"}
+  ],
+  "taskCeilingUsd": 0,
+  "latencyTargetMs": 30000,
+  "sensitivePaths": ["payments","auth"],
+  "sensitiveFloor": 2,
+  "stepUp": {"failedTests":1,"failedCommands":2,"commandWindow":3},
+  "stepDown": {"cleanTurns":3},
+  "cooldownTurns": 2
+}

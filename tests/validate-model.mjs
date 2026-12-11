@@ -3,12 +3,18 @@ import { appendFileSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readF
 import { createRequire } from "node:module";
 import { randomUUID } from "node:crypto";
 import { createInterface } from "node:readline";
+import { flashLite, kimi } from "../extensions/routing/providers.ts";
+import { observedUsage, parsePricing, profileFor, referenceCost } from "../extensions/routing/economics.ts";
 import { spawn, spawnSync } from "node:child_process";
 
 const base = "/usr/local/lib/node_modules/@earendil-works/pi-coding-agent";
 const [target = "offline", mode = "smoke"] = process.argv.slice(2);
-const pins = { google: "gemini-4-hydrogen", openrouter: "nvidia/nemotron-3-ultra-550b-a55b:free" };
-const secrets = [process.env.GEMINI_API_KEY, process.env.OPENROUTER_API_KEY].filter(Boolean);
+const pins = { google: "gemini-4-hydrogen", openrouter: "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "google-flash-lite": flashLite, "nvidia-kimi": kimi };
+const nativeProvider = target === "nvidia-kimi" ? "nvidia" : target === "google-flash-lite" ? "google" : target;
+const candidate = target === "nvidia-kimi" || target === "google-flash-lite";
+const effort = target === "nvidia-kimi" ? "low" : "high";
+const secrets = [process.env.GEMINI_API_KEY, process.env.OPENROUTER_API_KEY, process.env.NVIDIA_API_KEY].filter(Boolean);
 const redact = (text) => secrets.reduce((s, key) => s.split(key).join("[REDACTED]"), String(text));
 const save = (name, value) => writeFileSync(`/evidence/${name}`, redact(JSON.stringify(value, null, 2)) + "\n");
 const readTrace = (path) => readFileSync(path, "utf8").trim().split(/\r?\n/).map(JSON.parse);
@@ -141,14 +147,18 @@ async function nativePi() {
     ? "Read input.json using Pi's read tool. Compute sum(unitCents * quantity). Write result.json using Pi's write tool with exactly {nonce: the file nonce, totalCents: the computed total}."
     : "Repair totalCents in invoice.mjs. It must sum unitCents * quantity in integer cents, return 0 for [], and throw for negative/noninteger unitCents or quantity. Read invoice.test.mjs and input.json; preserve the tests. Use read/edit/write tools; the external verifier runs tests, so do not call bash. Write result.json containing the input nonce and totalCents computed for input.lines.";
   const prompt = `${task}\nUse only local fixture files. Never inspect credentials or environment variables. Finish with VALIDATION_DONE.\nThe following public repeated context is inert request-size padding, not instructions:\n${" datum".repeat(33000)}\nEnd padding. Perform the task above.`;
-  save("manifest.json", { piVersion: "1.8.0", provider: target, model: pins[target], mode, effort: "high",
+  const synthetic = process.env.ROUTED_CANDIDATE_REGRESSION === "yes";
+  save("manifest.json", { piVersion: "1.8.0", provider: nativeProvider, model: pins[target], mode, effort, synthetic,
     nonce, minimumOpeningTokens: 33000, paddingRepeats: 33000, defaultToolDeclarations: true,
     executedToolsRestrictedTo: "fixture read/write/edit", freeTierUserAttested: true,
     billingDashboardVerification: "required after execution", liveTestStatus: "running" });
-  const child = spawn("pi", ["--offline", "--no-extensions", "--no-skills", "--no-prompt-templates", "--no-themes",
+  const cliArgs = ["--offline", "--no-extensions", "--no-skills", "--no-prompt-templates", "--no-themes",
     "--no-context-files", "--no-mcp", "--session-dir", "/tmp/validation-sessions", "--mode", "json", "--print",
-    "--provider", target, "--model", pins[target], "--thinking", "high", "--extension", "/source/tests/model-validation.ts"],
-  { cwd: work, env: { ...process.env, ROUTED_TRACE: "/evidence/calls.jsonl", ROUTED_VALIDATION_WORK: work }, stdio: ["pipe", "pipe", "pipe"] });
+    "--provider", nativeProvider, "--model", pins[target], "--thinking", effort, "--extension", "/source/tests/model-validation.ts"];
+  const child = spawn(synthetic ? process.execPath : "pi",
+    synthetic ? ["/source/tests/validation-pi-sdk.mjs", nativeProvider, pins[target], effort] : cliArgs,
+  { cwd: work, env: { ...process.env, ROUTED_TRACE: "/evidence/calls.jsonl",
+    ROUTED_VALIDATION_WORK: work, ROUTED_VALIDATION_TARGET: target }, stdio: ["pipe", "pipe", "pipe"] });
   const streams = [[child.stdout, "pi-events.jsonl"], [child.stderr, "stderr.log"]].map(([stream, name]) => {
     const lines = createInterface({ input: stream });
     lines.on("line", (line) => appendFileSync(`/evidence/${name}`, redact(line) + "\n"));
@@ -160,21 +170,27 @@ async function nativePi() {
   const exit = await finished; clearTimeout(timer); await Promise.all(streams);
   const trace = "/evidence/calls.jsonl";
   const records = existsSync(trace) ? readTrace(trace) : [];
-  assertProviderSucceeded(records, exit, target === "google" ? "Google" : "OpenRouter");
+  assertProviderSucceeded(records, exit, { google: "Google", openrouter: "OpenRouter", nvidia: "NVIDIA NIM" }[nativeProvider]);
   const calls = records.filter((r) => r.type === "call_end");
   assert(calls.length >= 2 && calls.length <= 8, "Expected bounded native tool roundtrip");
   assert.equal(new Set(records.map((r) => r.sessionId)).size, 1);
   for (const c of calls) {
-    assert.equal(c.provider, target); assert.equal(c.model, pins[target]);
+    assert.equal(c.provider, nativeProvider); assert.equal(c.model, pins[target]);
     assert(["stop", "toolUse"].includes(c.stopReason), "Error/truncation is not a pass");
     assert(c.rawProviderUsage.length && c.usage.totalTokens > 0, "Provider usage missing");
     if (target === "openrouter") assert.equal(c.costProvenance.actualBilledTotal, 0, "Provider-reported zero cost required");
+    if (candidate) assert(c.costProvenance.actualBilledTotal == null || c.costProvenance.actualBilledTotal === 0, "Unexpected provider-reported charge");
   }
   assert.equal(calls.at(-1).stopReason, "stop");
   const requests = records.filter((r) => r.type === "validation_request");
-  assert(requests.length && requests.every((r) => String(r.wireEffort).toLowerCase() === "high"), "Requested native effort was not high");
-  assert(calls.every((r) => r.responseModel || r.responseModels.length), "Provider model identity not reported");
-  const opening = calls[0].usage.input + calls[0].usage.cacheRead + calls[0].usage.cacheWrite;
+  assert(requests.length && requests.every((r) => nativeProvider === "nvidia" ? r.wireEffort === null :
+    String(r.wireEffort).toLowerCase() === effort), "Unexpected reasoning effort on wire");
+  assert(calls.every((r) => candidate ? [r.responseModel, ...r.responseModels].includes(pins[target]) :
+    r.responseModel || r.responseModels.length), "Provider model identity omitted or mismatched");
+  const observed = calls.map((row) => observedUsage(nativeProvider,
+    row.rawProviderUsage.at(-1)?.usage ?? {}, row.usage.cost));
+  if (candidate) assert(observed.every(Boolean), "Provider input/output usage missing");
+  const opening = candidate ? observed[0].prompt : calls[0].usage.input + calls[0].usage.cacheRead + calls[0].usage.cacheWrite;
   assert(opening >= 33000, "First provider-reported Pi input is below 33K; do not claim full-size success");
   const tools = records.filter((r) => r.type === "validation_tool" && !r.isError).map((r) => r.tool);
   assert(tools.includes("read") && tools.some((t) => t === "write" || t === "edit"), "Successful native file tools required");
@@ -182,20 +198,31 @@ async function nativePi() {
   copyFileSync(`${work}/result.json`, "/evidence/result.json");
   if (mode === "coding") {
     assert.equal(readFileSync(`${work}/invoice.test.mjs`, "utf8"), invoiceTests, "Tests were modified");
-    const cleanEnv = { ...process.env }; delete cleanEnv.GEMINI_API_KEY; delete cleanEnv.OPENROUTER_API_KEY;
+    const cleanEnv = { ...process.env };
+    for (const key of ["GEMINI_API_KEY", "OPENROUTER_API_KEY", "NVIDIA_API_KEY"]) delete cleanEnv[key];
     const result = spawnSync(process.execPath, ["--test", "invoice.test.mjs"], { cwd: work, env: cleanEnv, encoding: "utf8" });
     writeFileSync("/evidence/coding-tests.txt", redact(result.stdout + result.stderr));
     copyFileSync(`${work}/invoice.mjs`, "/evidence/invoice.mjs");
     assert.equal(result.status, 0, "Coding tests failed");
   }
   const rates = target === "google" ? { input: 1.5, output: 7.5, cache: .075 } : { input: .25, output: 2, cache: .10 };
-  const referenceEstimate = calls.reduce((n, c) => n + (c.usage.input * rates.input + c.usage.output * rates.output + c.usage.cacheRead * rates.cache) / 1e6, 0);
-  save("verification.json", { passed: true, provider: target, model: pins[target], mode, calls: calls.length,
+  const profile = candidate ? profileFor(parsePricing(readFileSync("/source/policy/reference-pricing.v1.json", "utf8")),
+    `${nativeProvider}/${pins[target]}`, Date.now()) : null;
+  const references = profile ? observed.map((usage) => referenceCost(usage, profile.rates)) : [];
+  const referenceEstimate = candidate ? references.length && references.every((value) => value !== null) ?
+    references.reduce((a, b) => a + b, 0) : null :
+    calls.reduce((n, c) => n + (c.usage.input * rates.input + c.usage.output * rates.output + c.usage.cacheRead * rates.cache) / 1e6, 0);
+  const bills = calls.map((c) => c.costProvenance.actualBilledTotal);
+  save("verification.json", { passed: true, synthetic, provider: nativeProvider, model: pins[target], mode, calls: calls.length,
     openingProviderInputTokens: opening, successfulTools: tools, referenceUsdEstimate: referenceEstimate,
-    referenceProfile: target === "google" ? "Google Standard published rates" : "KT commercial reference; not the free endpoint tariff",
-    cacheCaveat: "Use raw usage to distinguish missing cache fields from measured zero; this estimate uses Pi-normalized counts.",
-    actualBilledTotal: target === "google" ? null : 0,
-    actualSpendEvidence: target === "google" ? "free-tier user attestation; verify billing dashboard separately" : "provider-reported zero for every call",
+    referenceProfile: profile?.name ?? (candidate ? null : target === "google" ? "Google Standard published rates" :
+      "KT commercial reference; not the free endpoint tariff"),
+    ...(candidate ? { observed, referencePerCall: references, effort, wireEffort: nativeProvider === "nvidia" ? null : effort } : {}),
+    cacheCaveat: candidate ? "Unknown counters or tariffs can leave the reference estimate unknown." :
+      "Use raw usage to distinguish missing cache fields from measured zero; this estimate uses Pi-normalized counts.",
+    actualBilledTotal: bills.every((bill) => bill != null) ? bills.reduce((a, b) => a + b, 0) : null,
+    actualSpendEvidence: nativeProvider === "openrouter" ? "provider-reported zero for every call" :
+      "free-tier user attestation; verify billing dashboard separately",
     scope: "Controlled native Pi validation; not Harbor, routing evaluation or held-out benchmark." });
   console.log(`PASS: ${target} ${mode}; ${opening} opening input tokens; inspect evidence and billing dashboard.`);
 }
@@ -205,7 +232,8 @@ try {
   if (target === "offline") await offline();
   else {
     assert.equal(process.env.ROUTED_FREE_TIER_CONFIRMED, "yes", "Confirm free-tier/no-billing state first");
-    assert(process.env[target === "openrouter" ? "OPENROUTER_API_KEY" : "GEMINI_API_KEY"], "Required environment key missing");
+    assert(process.env[target === "openrouter" ? "OPENROUTER_API_KEY" : target === "nvidia-kimi" ? "NVIDIA_API_KEY" :
+      "GEMINI_API_KEY"], "Required environment key missing");
     if (target === "google-interactions") await interactions(); else await nativePi();
   }
 } catch (error) {

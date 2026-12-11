@@ -1,0 +1,73 @@
+{
+  "passed": true,
+  "synthetic": false,
+  "provider": "google",
+  "model": "gemini-3.1-flash-lite",
+  "mode": "smoke",
+  "calls": 6,
+  "openingProviderInputTokens": 34375,
+  "successfulTools": [
+    "read",
+    "write"
+  ],
+  "referenceUsdEstimate": null,
+  "referenceProfile": "Google Gemini 3.1 Flash-Lite Standard commercial reference, December 2026",
+  "observed": [
+    {
+      "prompt": 34375,
+      "read": null,
+      "write": null,
+      "output": 304,
+      "billedUsd": null
+    },
+    {
+      "prompt": 34768,
+      "read": 30733,
+      "write": null,
+      "output": 112,
+      "billedUsd": null
+    },
+    {
+      "prompt": 34902,
+      "read": 32772,
+      "write": null,
+      "output": 238,
+      "billedUsd": null
+    },
+    {
+      "prompt": 35162,
+      "read": 32763,
+      "write": null,
+      "output": 70,
+      "billedUsd": null
+    },
+    {
+      "prompt": 35302,
+      "read": 32754,
+      "write": null,
+      "output": 244,
+      "billedUsd": null
+    },
+    {
+      "prompt": 35563,
+      "read": 32744,
+      "write": null,
+      "output": 106,
+      "billedUsd": null
+    }
+  ],
+  "referencePerCall": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  "effort": "high",
+  "wireEffort": "high",
+  "cacheCaveat": "Unknown counters or tariffs can leave the reference estimate unknown.",
+  "actualBilledTotal": null,
+  "actualSpendEvidence": "free-tier user attestation; verify billing dashboard separately",
+  "scope": "Controlled native Pi validation; not Harbor, routing evaluation or held-out benchmark."
+}

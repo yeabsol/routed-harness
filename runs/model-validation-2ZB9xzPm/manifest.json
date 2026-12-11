@@ -1,0 +1,16 @@
+{
+  "piVersion": "1.8.0",
+  "provider": "google",
+  "model": "gemini-3.1-flash-lite",
+  "mode": "coding",
+  "effort": "high",
+  "synthetic": false,
+  "nonce": "240b04e6-38fb-41af-bd29-fb24cfe4b5f0",
+  "minimumOpeningTokens": 33000,
+  "paddingRepeats": 33000,
+  "defaultToolDeclarations": true,
+  "executedToolsRestrictedTo": "fixture read/write/edit",
+  "freeTierUserAttested": true,
+  "billingDashboardVerification": "required after execution",
+  "liveTestStatus": "running"
+}

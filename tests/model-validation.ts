@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { resolve, sep } from "node:path";
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { captureCalls } from "../extensions/foundation.ts";
+import { flashLite, googleUrl, hydrogen, kimi, nemotron, nvidiaDefaultPayload, nvidiaUrl } from "../extensions/routing/providers.ts";
 
 // Validation driver only: no routing policy, model switching or context rewriting.
 export default function (pi: ExtensionAPI) {
@@ -16,15 +17,22 @@ export default function (pi: ExtensionAPI) {
       throw new Error("Validation request limit reached");
     }
     const payload = event.payload as Record<string, any>;
-    const expected = ctx.model?.provider === "google"
-      ? "gemini-4-hydrogen" : "nvidia/nemotron-3-ultra-550b-a55b:free";
-    if (payload.model !== expected) {
+    const target = process.env.ROUTED_VALIDATION_TARGET;
+    const provider = target === "nvidia-kimi" ? "nvidia" : target === "google-flash-lite" ? "google" : ctx.model?.provider;
+    const expected = target === "nvidia-kimi" ? kimi : target === "google-flash-lite" ? flashLite :
+      provider === "google" ? hydrogen : nemotron;
+    const nativeEndpoint = target === "nvidia-kimi" ? nvidiaUrl : target === "google-flash-lite" ? googleUrl : null;
+    const nativeApi = target === "nvidia-kimi" ? "openai-completions" : "google-generative-ai";
+    if (payload.model !== expected || provider !== ctx.model?.provider ||
+        (nativeEndpoint && (ctx.model?.baseUrl !== nativeEndpoint || ctx.model?.api !== nativeApi)) ||
+        (provider === "nvidia" && !nvidiaDefaultPayload(payload))) {
       ctx.abort();
       throw new Error("Unexpected validation model");
     }
     // Bound output only; Pi's system prompt, tools, history and signatures are retained.
-    const bounded = ctx.model?.provider === "google"
+    const bounded = provider === "google"
       ? { ...payload, config: { ...payload.config, maxOutputTokens: 8192 } }
+      : provider === "nvidia" ? { ...payload, max_tokens: 8192 }
       : { ...payload, max_tokens: 8192, provider: { ...payload.provider,
         max_price: { prompt: 0, completion: 0, request: 0 } } };
     const serialized = JSON.stringify(bounded);
@@ -50,4 +58,8 @@ export default function (pi: ExtensionAPI) {
   });
   pi.on("tool_execution_end", (event) => write({ type: "validation_tool",
     tool: event.toolName, isError: event.isError, durationMs: event.durationMs ?? null }));
+  pi.on("message_end", (event, ctx) => {
+    if (event.message.role === "assistant" && event.message.usage.cost.totalFromProvider === true &&
+        event.message.usage.cost.total > 0) ctx.abort();
+  });
 }

@@ -17,6 +17,22 @@
       "from": "2026-12-11",
       "rates": { "input": 0.25, "read": 0.10, "write": null, "output": 2.0 },
       "cache": { "minPrompt": null, "trailing": 0, "providerLifetimeMs": null, "observationWindowMs": 60000 }
+    },
+    {
+      "model": "nvidia/moonshotai/kimi-k3.1-pro",
+      "name": "Moonshot Kimi K3.1 Pro commercial reference, December 2026",
+      "source": "https://www.kimi.ai/resources/model-api",
+      "from": "2026-12-11",
+      "rates": { "input": 2, "read": 0.2, "write": null, "output": 10 },
+      "cache": { "minPrompt": null, "trailing": 0, "providerLifetimeMs": null, "observationWindowMs": 60000 }
+    },
+    {
+      "model": "google/gemini-3.1-flash-lite",
+      "name": "Google Gemini 3.1 Flash-Lite Standard commercial reference, December 2026",
+      "source": "https://aistudio.google.com/docs/pricing#gemini-3.1-flash-lite",
+      "from": "2026-12-11",
+      "rates": { "input": 0.25, "read": 0.025, "write": null, "output": 1.5 },
+      "cache": { "minPrompt": 4096, "trailing": 0, "providerLifetimeMs": null, "observationWindowMs": 60000 }
     }
   ]
 }
