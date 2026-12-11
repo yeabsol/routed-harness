@@ -18,6 +18,8 @@ If no candidate fits all mandatory rules, Pi aborts the request. The recommendat
 
 The rule-based engine recommends tier 2/high for a failed test or the command threshold, otherwise tier 1/medium. The weighted engine adds 70 points for a latched test, 30 per failed command up to 60, and 15 for the previous response exceeding the latency target. At 50 it recommends tier 2, and at 70 it recommends high effort. Ties within a tier use the exact model key in lexical order. After two failed commands and a quick response, the engines recommend tier 2/high and tier 2/medium respectively. Both escalations require an eligible, attested tier-2 route.
 
+The economics comparison runs after the policy resolves mandatory rules and before changing the model or effort. A more expensive discretionary change can be deferred when the current route still qualifies and both estimates use priced write assumptions. Unknown rates or volumes yield conditional estimates. Evidence is recorded in Pi session entries of type `routing-economics`. See [Phase 6 design and limits](PHASE6_DESIGN.md).
+
 ## Model pool and trusted launch settings
 
 - Tier 1 is OpenRouter's `nvidia/nemotron-3-ultra-550b-a55b:free`. Tier 2 is Google's `gemini-4-hydrogen`. Both passed native smoke and coding validation. Supply the confirmed free-project key and attest the corresponding exact model through the trusted launcher. The two efforts supported by this policy are `medium` and `high`. A trusted maintainer can update the pool in the versioned JSON or point `ROUTED_POLICY_FILE` to an operator-owned policy file outside the workspace. [Billing attestation](runs/model-validation-billing-attestation.md).
@@ -33,6 +35,12 @@ The extension allows only Pi’s scoped `read`, `write`, `edit` and approved che
 Approved commands run on Linux under Landlock ABI 4 or later. They can read and execute the trusted system toolchain and operate inside the workspace. The launcher strips credentials from the child environment, denies TCP connections and prevents creating symlinks and special files. It caps execution at 30 seconds and output at 256 KiB. Keep secrets and unrelated mounts out of the workspace and readable toolchain directories. Use a dedicated container with no shared host sockets, untrusted concurrent workspace writers or additional extensions. Landlock here is a filesystem control with TCP restrictions. It does not provide complete network or process isolation, detect copied sensitive data, or classify text already present in a prompt or session.
 
 This scope supports editing and running installed tests on an exported project. It excludes Git history, workspaces that need symlinked dependencies, and arbitrary interactive shell commands. A mixed repository containing protected source requires sensitive classification or an isolated routine export. Sensitive tasks and escalations block when the tier-2 route lacks free-route attestation or any other mandatory eligibility condition.
+
+## Auxiliary requests in batch evaluation
+
+Use Pi's noninteractive print or JSON mode with the routing extension explicitly loaded and discovery disabled. Interactive bug reporting and direct SDK summary calls are outside this launch path. Pi dispatches its native summaries outside the routed request hook. The routing extension cancels manual, threshold and overflow compaction and tree-summary requests at their native preflight hooks. It also stops background cache refreshes. Keep `cacheWarming` set to `off` in the trusted evaluation profile. Confirm extension activation before allowing any live calls.
+
+An overflowing routed task may fail because it cannot compact and retry. A threshold cancellation does not promise that a later turn will fit. Pi retains its normal context and tool handling. The offline success fixture temporarily omits only the compaction cancellation hook to check the local cache reset after a native compaction. That fixture is for tests and is excluded from evaluation.
 
 The pinned Pi fixture exercises the edit-and-test workflow expected of a Harbor coding task. A Harbor launch still needs a verified Pi 1.8.0 pin, explicit extension activation and trusted scope and command settings. Loading or executing the extension through Harbor remains unverified.
 

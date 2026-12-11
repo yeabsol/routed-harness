@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "profiles": [
+    {
+      "model": "google/gemini-4-hydrogen",
+      "name": "Google Standard commercial reference, December 2026",
+      "source": "https://aistudio.google.com/docs/pricing",
+      "from": "2026-12-11",
+      "until": "2027-01-12",
+      "rates": { "input": 1.5, "read": 0.075, "write": 1.5, "output": 7.5 },
+      "cache": { "minPrompt": 4096, "trailing": 2050, "providerLifetimeMs": 86400000, "observationWindowMs": 300000 }
+    },
+    {
+      "model": "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free",
+      "name": "Nemotron KT commercial reference, December 2026",
+      "source": "https://openrouter.ai/nvidia/nemotron-3-ultra-550b-a55b",
+      "from": "2026-12-11",
+      "rates": { "input": 0.25, "read": 0.10, "write": null, "output": 2.0 },
+      "cache": { "minPrompt": null, "trailing": 0, "providerLifetimeMs": null, "observationWindowMs": 60000 }
+    }
+  ]
+}

@@ -4,7 +4,9 @@ import { isAbsolute, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
 import { Type } from "typebox";
-import { switchModel } from "../foundation.ts";
+import { switchModel, usageFields } from "../foundation.ts";
+import { RoutingContext } from "./context.ts";
+import { observedUsage, parsePricing, preferStaying, profileFor, referenceCost, type Estimate } from "./economics.ts";
 import { rules, weighted } from "./engines.ts";
 import { decide, mayDispatch, modelKey, parsePolicy, type Facts, type Selection } from "./policy.ts";
 import { checkedRoot, checkPath, inside, isSensitive, scanWorkspace } from "./scope.ts";
@@ -63,6 +65,11 @@ function runCommand(root: string, command: Command, signal?: AbortSignal) {
 }
 
 export default function routing(pi: ExtensionAPI) {
+  // These Pi paths can dispatch outside before_provider_request. Cancel at
+  // their native preflight hooks, even when routing configuration is invalid.
+  pi.on("session_before_compact", () => ({ cancel: true }));
+  pi.on("session_before_tree", (event) => event.preparation.userWantsSummary ? { cancel: true } : undefined);
+  pi.on("cache_warming_decision", () => ({ action: "stop" }));
   try {
     installRouting(pi);
   } catch (error) {
@@ -85,9 +92,11 @@ function installRouting(pi: ExtensionAPI) {
   const root = process.env.ROUTED_SCOPE_ROOT ? checkedRoot(process.env.ROUTED_SCOPE_ROOT) : undefined;
   const bundledPolicy = fileURLToPath(new URL("../../policy/routing.v1.json", import.meta.url));
   const policyPath = realpathSync(process.env.ROUTED_POLICY_FILE ?? bundledPolicy);
-  if (root && [policyPath, launcher].some((path) => inside(root, path)))
+  const pricingPath = realpathSync(fileURLToPath(new URL("../../policy/reference-pricing.v1.json", import.meta.url)));
+  if (root && [policyPath, pricingPath, launcher].some((path) => inside(root, path)))
     throw new Error("Trusted routing files must be outside the workspace");
   const policy = parsePolicy(readFileSync(policyPath, "utf8"));
+  const pricing = parsePricing(readFileSync(pricingPath, "utf8"));
   if (process.env.ROUTED_COMMANDS_FILE) {
     const path = realpathSync(process.env.ROUTED_COMMANDS_FILE);
     if (!root || inside(root, path)) throw new Error("Command configuration must be outside the workspace");
@@ -111,6 +120,18 @@ function installRouting(pi: ExtensionAPI) {
   let slowResponse = false;
   const latencyMs = new Map<string, number>();
   let executing = 0;
+  const context = new RoutingContext();
+  let sequence = 0;
+  let planned: { id: number; estimate: Estimate; generation: number } | undefined;
+  let request: { id: number; selection: Selection; at: number; generation: number;
+    wire: ReturnType<RoutingContext["wire"]>["wire"]; snapshot: ReturnType<RoutingContext["snapshot"]>;
+    comparisonId: number | null; referenceUsd: number | null; predicted: {
+      prompt: number; read: number; write: number; output: number;
+    }; raw: Record<string, unknown> | null } | undefined;
+
+  const trace = (type: string, data: Record<string, unknown>) => pi.appendEntry("routing-economics", { type, ...data });
+  const projection = (ctx: ExtensionContext, system?: string, prompt?: string) =>
+    context.snapshot(ctx.sessionManager.buildSessionProjection().messages, pi.getActiveTools(), system, prompt);
 
   function stop(ctx: ExtensionContext, rule: string) {
     failure = rule;
@@ -136,7 +157,7 @@ function installRouting(pi: ExtensionAPI) {
     } catch { return false; }
   }
 
-  async function apply(ctx: ExtensionContext) {
+  async function apply(ctx: ExtensionContext, openingSystem?: string, openingPrompt?: string) {
     if (failure) return stop(ctx, failure);
     const snapshot = facts(ctx);
     const recommendation = engine({ models: policy.models, failedTest: signals.failedTests.size > 0,
@@ -144,6 +165,21 @@ function installRouting(pi: ExtensionAPI) {
     const decision = decide(policy, snapshot, recommendation);
     if (decision.action === "block") return stop(ctx, decision.rule);
     if (decision.action === "stay") return;
+    const view = projection(ctx, openingSystem, openingPrompt);
+    const now = Date.now();
+    const current = selection;
+    const proposed = { model: decision.model, effort: decision.effort };
+    const stay = current ? context.estimate(pricing, current, view, now, current) : null;
+    const change = context.estimate(pricing, proposed, view, now, current);
+    const currentAllowed = !!current && mayDispatch(policy, snapshot, current);
+    const deferred = !!stay && preferStaying(stay, change, currentAllowed, !currentAllowed);
+    const id = ++sequence;
+    planned = { id, estimate: deferred ? stay! : change, generation: context.generation };
+    trace("comparison", { id, generation: context.generation, rule: decision.rule, mandatory: !currentAllowed,
+      proposal: proposed, outcome: deferred ? "stay-cost" : "select", stay, switch: change,
+      deltaUsd: stay?.referenceUsd != null && change.referenceUsd != null ?
+        change.referenceUsd - stay.referenceUsd : null });
+    if (deferred) return;
     const model = policy.models.find((entry) => modelKey(entry) === decision.model)!;
     const previous = policy.models.find((entry) => modelKey(entry) === selection?.model);
     // Latch failure until the requested model and effective effort are verified.
@@ -176,20 +212,58 @@ function installRouting(pi: ExtensionAPI) {
     },
   });
 
-  pi.on("before_agent_start", async (_event, ctx) => {
+  pi.on("before_agent_start", async (event, ctx) => {
     signals = new TaskSignals(policy);
     selection = undefined;
     responseStart = undefined;
     slowResponse = false;
     latencyMs.clear();
     spendViolation = false;
+    context.reset();
+    request = undefined;
+    planned = undefined;
     scope = configuredScope === "routine" || configuredScope === "sensitive" ? configuredScope : "unknown";
     failure = workspaceReady(ctx) ? undefined : "workspace-scope";
     expectedTools = ["read", "write", "edit", ...(commands.size ? ["routing_check"] : [])]
       .filter((name) => pi.getAllTools().some((tool) => tool.name === name));
     pi.setActiveTools(expectedTools);
-    await apply(ctx);
+    await apply(ctx, event.systemPrompt, event.messageType === "user" ? event.prompt : undefined);
   });
+
+  pi.on("context_with_system", (event, ctx) => {
+    if (ctx.model) context.observeContext(event.messages, ctx.model);
+  });
+
+  pi.on("session_compact", (event) => {
+    context.compact();
+    request = undefined;
+    trace("compaction", { generation: context.generation, reason: event.reason, willRetry: event.willRetry });
+  });
+
+  function observeRequest(ctx: ExtensionContext, payload: Record<string, unknown>) {
+    const selected = selection!;
+    const at = Date.now();
+    const { wire, snapshot, assembled } = context.wire(payload, ctx.model!.api, projection(ctx));
+    const related = planned?.estimate.selection.model === selected.model &&
+      planned.estimate.selection.effort === selected.effort ? planned : undefined;
+    const preflight = related?.generation === context.generation ? related : undefined;
+    const estimate = context.estimate(pricing, selected, snapshot, at, selected);
+    const resolved = preflight?.estimate ?? estimate;
+    const warmMatch = resolved.warmRead && estimate.warmRead < resolved.warmRead ? false :
+      context.warmOnWire(selected, wire, resolved);
+    const read = warmMatch ? resolved.warmRead : 0;
+    const predicted = { ...resolved.buckets, read, write: Math.min(resolved.buckets.write ?? 0, resolved.buckets.prompt - read) };
+    request = { id: ++sequence, selection: selected, at, generation: context.generation, wire, snapshot,
+      comparisonId: related?.id ?? null, referenceUsd: warmMatch === false ? resolved.cold : resolved.referenceUsd,
+      predicted, raw: null };
+    planned = undefined;
+    trace("request", { id: request.id, comparisonId: request.comparisonId, selection: selected,
+      generation: request.generation, wireBytes: wire.bytes, wireToolPairs: wire.toolPairs, wireVisibleBlocks: wire.visibleBlocks,
+      projectedPrompt: resolved.buckets.prompt, dispatchPromptEstimate: estimate.buckets.prompt,
+      preflightInvalidatedByCompaction: !!related && !preflight,
+      sourceContext: assembled ?? null, warmPrefixMatched: warmMatch, estimatedReferenceUsd: request.referenceUsd,
+      cache: warmMatch === false ? "warm-projection-invalidated" : resolved.cache });
+  }
 
   pi.on("before_provider_request", (event, ctx) => {
     if (failure) return stop(ctx, failure);
@@ -203,6 +277,7 @@ function installRouting(pi: ExtensionAPI) {
     if (ctx.model.provider === "openrouter") {
       if ((payload.reasoning as { effort?: string } | undefined)?.effort !== selection.effort)
         return stop(ctx, "wire-effort");
+      observeRequest(ctx, payload);
       return { ...payload, provider: { max_price: { prompt: 0, completion: 0, request: 0 } } };
     }
     // This policy permits only standard Google inference with the trusted free project.
@@ -211,6 +286,16 @@ function installRouting(pi: ExtensionAPI) {
       return stop(ctx, "google-transport-override");
     if (config.thinkingConfig?.thinkingLevel?.toLowerCase() !== selection.effort)
       return stop(ctx, "wire-effort");
+    observeRequest(ctx, payload);
+  });
+
+  pi.on("provider_stream_event", (event) => {
+    if (!request || request.selection.model !== modelKey({ provider: event.provider, id: event.model }) ||
+        !event.data || typeof event.data !== "object") return;
+    const raw = event.data as { usageMetadata?: unknown; usage?: unknown; choices?: { usage?: unknown }[] };
+    const usage = usageFields(event.provider === "google" ? raw.usageMetadata : raw.usage ?? raw.choices?.[0]?.usage);
+    if (usage && (event.provider === "google" ? "promptTokenCount" in usage : "prompt_tokens" in usage))
+      request.raw = usage;
   });
 
   pi.on("tool_call", (event, ctx) => {
@@ -230,10 +315,30 @@ function installRouting(pi: ExtensionAPI) {
     if (event.message.role !== "assistant") return;
     const cost = event.message.usage.cost;
     if (cost.totalFromProvider === true && cost.total > 0) spendViolation = true;
-    if (responseStart !== undefined && ["stop", "toolUse"].includes(event.message.stopReason)) {
+    const success = ["stop", "toolUse"].includes(event.message.stopReason);
+    if (responseStart !== undefined && success) {
       const duration = performance.now() - responseStart;
       slowResponse = duration > policy.latencyTargetMs;
       latencyMs.set(modelKey({ provider: event.message.provider, id: event.message.model }), duration);
+    }
+    if (request && request.selection.model === modelKey({ provider: event.message.provider, id: event.message.model })) {
+      const observed = request.raw ? observedUsage(event.message.provider, request.raw, cost) : null;
+      const profile = profileFor(pricing, request.selection.model, request.at);
+      const actualReferenceUsd = observed && profile ? referenceCost(observed, profile.rates) : null;
+      if (observed && success && request.generation === context.generation)
+        context.record(request.selection, { at: request.at, usage: observed, snapshot: request.snapshot, wire: request.wire });
+      else context.failedCall();
+      trace("usage", { requestId: request.id, comparisonId: request.comparisonId, selection: request.selection,
+        observed, predicted: request.predicted, tokenDrift: observed ? {
+          prompt: observed.prompt - request.predicted.prompt,
+          read: observed.read === null ? null : observed.read - request.predicted.read,
+          write: observed.write === null ? null : observed.write - request.predicted.write,
+          output: observed.output - request.predicted.output,
+        } : null,
+        billedUsd: cost.totalFromProvider === true && Number.isFinite(cost.total) && cost.total >= 0 ? cost.total : null,
+        actualReferenceUsd, estimatedReferenceUsd: request.referenceUsd,
+        driftUsd: actualReferenceUsd !== null && request.referenceUsd !== null ? actualReferenceUsd - request.referenceUsd : null });
+      request = undefined;
     }
     responseStart = undefined;
   });

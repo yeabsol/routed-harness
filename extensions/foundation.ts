@@ -21,7 +21,7 @@ export async function switchModel(
 }
 
 // Only numeric usage/billing fields are retained, never headers or arbitrary payloads.
-function usageFields(value: unknown): Record<string, unknown> | null {
+export function usageFields(value: unknown): Record<string, unknown> | null {
   if (!value || typeof value !== "object") return null;
   const source = value as Record<string, unknown>;
   const result: Record<string, unknown> = {};
