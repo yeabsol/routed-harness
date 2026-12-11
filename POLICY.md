@@ -1,0 +1,47 @@
+# Routed Harness policy v1
+
+The authority for routing is [policy/routing.v1.json](policy/routing.v1.json). Task text, tool output and engine recommendations cannot change it. The extension applies the policy before Pi’s opening request and after eligible tool turns. Pi continues to own the session and its context.
+
+## Rules and precedence
+
+| Rule | Behavior |
+| --- | --- |
+| Exact allowlist and free route | A model must be listed, marked validated, on the approved native transport, configured with authentication and explicitly listed in the operator’s free-route configuration. |
+| $0 per task | OpenRouter must use the exact `:free` model and zero ceilings for input, output and request charges. Google requires a verified billing-disabled free project. A positive provider-reported total blocks further calls in the task. Missing billed cost stays unknown. Commercial references and Pi catalog estimates never establish what a provider billed. |
+| Sensitive work | `payments` and `auth` path components are protected, case-insensitively. Sensitive and unknown scopes require tier 2 from their first call. Routine work starts at tier 1 and requires an isolated workspace free of protected paths and Git history. |
+| Runtime escalation | One approved test’s nonzero exit or two nonzero ordinary command exits within the last three usable command outcomes require tier 2 before the next call. A test stays latched until the same approved test ID returns zero. An unavailable exit breaks the clean streak and leaves the latch and command window intact. |
+| No-switch conditions | A command in progress prevents switching. Following a model change, two completed assistant turns inhibit discretionary switches. Mandatory restrictions take precedence. When the current model is ineligible during a blocked transition, generation stops. |
+| Step-down | Tier 2 remains the floor until three consecutive successful assistant turns without an approved command or test failure, no failed test latch and no remaining cooldown. Only routine tasks can return to tier 1. |
+| Latency and recommendations | The 30-second response target guides preference among eligible candidates. The extension tracks the most recent response duration per model within the task. Duration and confidence are experimental heuristics. Neither establishes a service guarantee or overrides a mandatory rule. |
+
+If no candidate fits all mandatory rules, Pi aborts the request. The recommendation interface returns a model, effort and confidence. Where a recommended model or effort is ineligible, policy picks an eligible option deterministically and validates it again before transport. The dispatch guard also checks the selected model’s native endpoint, effective effort, serialized effort, tool set and workspace. An unsuccessful model change leaves a dispatch failure latched. Pi 1.8.0 can report errors from `before_provider_request` and continue through that hook, so the guard explicitly aborts the native request.
+
+The rule-based engine recommends tier 2/high for a failed test or the command threshold, otherwise tier 1/medium. The weighted engine adds 70 points for a latched test, 30 per failed command up to 60, and 15 for the previous response exceeding the latency target. At 50 it recommends tier 2, and at 70 it recommends high effort. Ties within a tier use the exact model key in lexical order. After two failed commands and a quick response, the engines recommend tier 2/high and tier 2/medium respectively. With the current pool, the mandatory escalation blocks both.
+
+## Model pool and trusted launch settings
+
+- Tier 1 is the previously smoke-validated OpenRouter model `nvidia/nemotron-3-ultra-550b-a55b:free`. Tier 2 is `google/gemini-4-hydrogen`, which remains provisional and is excluded from dispatch. The two efforts supported by this policy are `medium` and `high`. A trusted maintainer can update the pool in the versioned JSON or point `ROUTED_POLICY_FILE` to an operator-owned policy file outside the workspace.
+- Load [extensions/routing/session.ts](extensions/routing/session.ts) explicitly as a trusted Pi 1.8.0 extension. Keep the extension, policy and command configuration outside the task workspace. Disable discovery of other extensions, skills and context files (`--no-extensions --no-skills --no-context-files`). Use an isolated Pi profile and a fresh session for a different task security scope. Verify that the routing extension loads before handing the session to a workload. Pi can start if an explicitly requested extension is missing or fails to load before registering any hooks.
+- Set `ROUTED_ENGINE` to `rules` (default) or `weighted`. Set `ROUTED_SCOPE_ROOT` to the absolute path of the dedicated task workspace and use it as Pi’s working directory. Set `ROUTED_SCOPE_CLASS` to `routine` or `sensitive`. Any other value requires the sensitive floor. Give the model only task inputs already cleared for that scope.
+- `ROUTED_FREE_MODELS` takes comma-separated exact `provider/id` keys and defaults to an empty set. Set it only after verifying free access. For Google, configured authentication and a native Google URL alone cannot prove free-project or billing status. Supply credentials through the trusted launcher, never through the task or workspace.
+- `ROUTED_COMMANDS_FILE` is an optional operator-owned JSON map outside the workspace. Each ID has a `kind` of `test` or `command`, plus fixed `argv` starting with an absolute executable. For example, `{"unit":{"kind":"test","argv":["/usr/bin/node","--test","tests/unit.test.js"]}}`. Adjust the path to the installed system executable. The model selects an ID through `routing_check`. It cannot supply raw arguments, override the kind, or turn printed text into a trusted exit status.
+
+## Tool boundary and limitations
+
+The extension allows only Pi’s scoped `read`, `write`, `edit` and approved checks. It checks canonical workspace membership and rejects links, hard-linked files and special files. The ordinary Pi Bash tool is outside the active tool set, and Pi’s interactive and RPC shell hook returns a refusal. Direct shell execution by trusted SDK callers bypasses that hook and is outside the supported launch path.
+
+Approved commands run on Linux under Landlock ABI 4 or later. They can read and execute the trusted system toolchain and operate inside the workspace. The launcher strips credentials from the child environment, denies TCP connections and prevents creating symlinks and special files. It caps execution at 30 seconds and output at 256 KiB. Keep secrets and unrelated mounts out of the workspace and readable toolchain directories. Use a dedicated container with no shared host sockets, untrusted concurrent workspace writers or additional extensions. Landlock here is a filesystem control with TCP restrictions. It does not provide complete network or process isolation, detect copied sensitive data, or classify text already present in a prompt or session.
+
+This scope supports editing and running installed tests on an exported project. It excludes Git history, workspaces that need symlinked dependencies, and arbitrary interactive shell commands. A mixed repository containing protected source requires sensitive classification or an isolated routine export. The current default pool blocks sensitive tasks and escalations pending tier 2 validation.
+
+The pinned Pi fixture exercises the edit-and-test workflow expected of a Harbor coding task. A Harbor launch still needs a verified Pi 1.8.0 pin, explicit extension activation and trusted scope and command settings. Loading or executing the extension through Harbor remains unverified.
+
+## Offline verification
+
+From the repository in WSL, run:
+
+```bash
+bash tests/run-routing-acceptance.sh
+```
+
+The runner uses the existing image `routed-harness-pi:1.8.0`, disables networking, mounts sources read-only, and uses only synthetic credentials and in-memory provider responses. On December 11, 2026 it exited 0. The suite checked policy conflicts, fixture shell and file boundaries, numeric status including exit 125, forged instructions in prompts and command output, opening and mid-run dispatch failures, both runtime escalation signals, a three-clean-turn recovery to tier 1 in the same Pi session, task reset, and a reported positive charge stopping follow-up. The existing native continuation and Phase 4 usage regressions also passed. The fixture validates an ordinary edit-and-test workflow through Pi. Harbor execution on a real task remains unverified.

@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+repo=$(pwd -P)
+
+docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges \
+  --user "$(id -u):$(id -g)" --tmpfs /tmp:rw,nosuid,nodev,size=256m \
+  --mount "type=bind,src=$repo/extensions,dst=/source/extensions,readonly" \
+  --mount "type=bind,src=$repo/policy,dst=/source/policy,readonly" \
+  --mount "type=bind,src=$repo/tests,dst=/source/tests,readonly" \
+  --env PI_OFFLINE=1 --env PI_CODING_AGENT_DIR=/tmp/pi-agent \
+  --workdir /tmp --entrypoint sh routed-harness-pi:1.8.0 -ec '
+    pi --version
+    node /source/tests/routing-acceptance.mjs
+    node /source/tests/continuation-regression.mjs
+    node /source/tests/validate-model.mjs offline smoke
+  '
