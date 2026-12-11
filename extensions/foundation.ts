@@ -29,6 +29,8 @@ function usageFields(value: unknown): Record<string, unknown> | null {
     "prompt_tokens", "completion_tokens", "total_tokens", "cached_tokens",
     "prompt_cache_hit_tokens", "prompt_cache_miss_tokens", "reasoning_tokens",
     "cost", "total_cost", "upstream_inference_cost",
+    "promptTokenCount", "candidatesTokenCount", "totalTokenCount",
+    "cachedContentTokenCount", "thoughtsTokenCount", "toolUsePromptTokenCount",
   ]) {
     if (typeof source[key] === "number") result[key] = source[key];
   }
@@ -66,8 +68,10 @@ export function captureCalls(pi: ExtensionAPI, tracePath: string) {
     if (!event.data || typeof event.data !== "object") return;
     const data = event.data as Record<string, any>;
     if (typeof data.model === "string") responseModels.add(data.model);
+    if (typeof data.modelVersion === "string") responseModels.add(data.modelVersion);
     const candidates = [
       ["usage", data.usage], ["x_groq.usage", data.x_groq?.usage],
+      ["usageMetadata", data.usageMetadata],
       ...(Array.isArray(data.choices) ? data.choices.map((choice: any, i: number) =>
         [`choices[${i}].usage`, choice.usage]) : []),
     ];

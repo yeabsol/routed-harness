@@ -1,0 +1,15 @@
+{
+  "piVersion": "1.8.0",
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "mode": "smoke",
+  "effort": "high",
+  "nonce": "10094574-a1c4-4495-8347-798660d8b600",
+  "minimumOpeningTokens": 33000,
+  "paddingRepeats": 33000,
+  "defaultToolDeclarations": true,
+  "executedToolsRestrictedTo": "fixture read/write/edit",
+  "freeTierUserAttested": true,
+  "billingDashboardVerification": "required after execution",
+  "liveTestStatus": "running"
+}
