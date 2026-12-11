@@ -14,7 +14,7 @@ import { TaskSignals } from "./signals.ts";
 import { artifactPath, childLimits, runSubtask, specification } from "./subtask.ts";
 import { TrialBudget } from "./trial.ts";
 import { QuotaLedger, quotaError, retryDelay } from "./quota.ts";
-import { googleUrl, nvidiaUrl, kimi, nvidiaDefaultPayload } from "./providers.ts";
+import { googleUrl, nvidiaUrl, kimi, lightning, lightningValidationModel, nvidiaDefaultPayload } from "./providers.ts";
 
 type Command = { kind: "test" | "command"; argv: string[] };
 const launcher = fileURLToPath(new URL("./exec-scope.py", import.meta.url));
@@ -22,9 +22,9 @@ const noShell = () => ({ result: { output: "Shell disabled in routed task scope"
   exitCode: 1, cancelled: false, truncated: false } });
 
 function approvedTransport(model: NonNullable<ExtensionContext["model"]>) {
-  if (model.provider === "nvidia") return model.id === kimi && model.api === "openai-completions" &&
+  if (model.provider === "nvidia") return [kimi, lightning].includes(model.id) && model.api === "openai-completions" &&
     model.baseUrl === nvidiaUrl && Object.entries(model.headers ?? {})
-      .every(([name, value]) => name.toUpperCase() === "NVCF-POLL-SECONDS" && value === "3600");
+      .every(([name, value]) => model.id === kimi && name.toUpperCase() === "NVCF-POLL-SECONDS" && value === "3600");
   if (Object.keys(model.headers ?? {}).length) return false;
   if (model.provider === "openrouter") return model.api === "openai-completions" &&
     model.baseUrl === "https://openrouter.ai/api/v1" && model.id.endsWith(":free");
@@ -135,7 +135,8 @@ function loadRuntime() {
   const rpm = process.env.ROUTED_NVIDIA_RPM;
   const rpd = process.env.ROUTED_NVIDIA_RPD;
   if (callLimit !== undefined && !/^\d+$/.test(callLimit)) throw new Error("Invalid trial request limit");
-  return { engine, engineId, commands, root, policy, pricing, configuredScope, free, childFree, artifacts,
+  const permitGitMetadata = commands.size === 0 && process.env.ROUTED_EVAL_FILE_TOOLS_ONLY === "yes";
+  return { engine, engineId, commands, root, policy, pricing, configuredScope, free, childFree, artifacts, permitGitMetadata,
     trial: new TrialBudget(callLimit === undefined ? Infinity : Number(callLimit),
       rpm !== undefined || rpd !== undefined ? { minute: Number(rpm), day: Number(rpd) } : undefined,
       new QuotaLedger(process.env.ROUTED_QUOTA_DIR), Boolean(process.env.ROUTED_QUOTA_DIR)) };
@@ -147,6 +148,9 @@ type Runtime = ReturnType<typeof loadRuntime> & {
 
 function installRouting(pi: ExtensionAPI, runtime: Runtime) {
   const { engine, engineId, commands, root, policy, pricing, configuredScope, free, childFree, artifacts, trial, child } = runtime;
+  if (policy.models.some((model) => model.provider === "nvidia" && model.id === lightning && model.availability === "validated"))
+    pi.registerProvider("nvidia", { baseUrl: nvidiaUrl, api: "openai-completions", apiKey: "$NVIDIA_API_KEY",
+      models: [{ ...lightningValidationModel(8192), reasoning: true }] });
   const only = policy.models[0];
   const pinned = policy.models.length === 1 && only.efforts.length === 1 ?
     { model: modelKey(only), effort: only.efforts[0], confidence: 1 } : undefined;
@@ -206,7 +210,7 @@ function installRouting(pi: ExtensionAPI, runtime: Runtime) {
     try {
       return !!root && realpathSync(ctx.cwd) === root &&
         (scope !== "routine" || !isSensitive(root, policy.sensitivePaths)) &&
-        scanWorkspace(root, policy.sensitivePaths, scope === "routine");
+        scanWorkspace(root, policy.sensitivePaths, scope === "routine", runtime.permitGitMetadata);
     } catch { return false; }
   }
 

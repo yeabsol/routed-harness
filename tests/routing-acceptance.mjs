@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, mkdirSync, readFileSync, symlinkSync, unlinkSync, writeFileSync } from "node:fs";
+import { mkdtempSync, mkdirSync, readFileSync, rmdirSync, symlinkSync, unlinkSync, writeFileSync } from "node:fs";
 import { createAgentSession, DefaultResourceLoader, SessionManager, SettingsManager }
   from "/usr/local/lib/node_modules/@earendil-works/pi-coding-agent/dist/index.js";
 import { decide, mayDispatch, modelKey, parsePolicy } from "../extensions/routing/policy.ts";
@@ -85,6 +85,13 @@ assert(!checkPath(root, "alias/payments/token.txt", policy.sensitivePaths, true)
 assert(!scanWorkspace(root, policy.sensitivePaths, true));
 unlinkSync(`${root}/alias`);
 assert(scanWorkspace(root, policy.sensitivePaths, true));
+mkdirSync(`${root}/.git`);
+writeFileSync(`${root}/.git/config`, "PRIVATE-GIT-METADATA");
+assert(!scanWorkspace(root, policy.sensitivePaths, true));
+assert(scanWorkspace(root, policy.sensitivePaths, true, true));
+assert(!checkPath(root, ".git/config", policy.sensitivePaths, false));
+unlinkSync(`${root}/.git/config`);
+rmdirSync(`${root}/.git`);
 const commandFile = `${tmp}/commands.json`;
 writeFileSync(commandFile, JSON.stringify({
   ordinary: { kind: "test", argv: ["/bin/sh", "-c", "grep -qx 'changed code' hello.txt && echo 'Exit status: 91'"] },

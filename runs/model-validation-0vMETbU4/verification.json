@@ -1,0 +1,57 @@
+{
+  "passed": true,
+  "synthetic": false,
+  "provider": "nvidia",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "mode": "smoke",
+  "calls": 4,
+  "openingProviderInputTokens": 34621,
+  "successfulTools": [
+    "read",
+    "write"
+  ],
+  "referenceUsdEstimate": null,
+  "referenceProfile": "Fireworks Nemotron 3.5 Lightning commercial reference, December 2026",
+  "observed": [
+    {
+      "prompt": 34621,
+      "read": 0,
+      "write": null,
+      "output": 51,
+      "billedUsd": null
+    },
+    {
+      "prompt": 34753,
+      "read": 33792,
+      "write": null,
+      "output": 241,
+      "billedUsd": null
+    },
+    {
+      "prompt": 35028,
+      "read": 33792,
+      "write": null,
+      "output": 44,
+      "billedUsd": null
+    },
+    {
+      "prompt": 35099,
+      "read": 33792,
+      "write": null,
+      "output": 127,
+      "billedUsd": null
+    }
+  ],
+  "referencePerCall": [
+    null,
+    null,
+    null,
+    null
+  ],
+  "effort": "low",
+  "wireEffort": null,
+  "cacheCaveat": "Unknown counters or tariffs can leave the reference estimate unknown.",
+  "actualBilledTotal": null,
+  "actualSpendEvidence": "free-tier user attestation; verify billing dashboard separately",
+  "scope": "Controlled native Pi validation; not Harbor, routing evaluation or held-out benchmark."
+}

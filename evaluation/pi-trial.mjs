@@ -3,6 +3,7 @@ import { constants, accessSync, mkdirSync, mkdtempSync, readFileSync, realpathSy
 import { tmpdir } from "node:os";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { flashLite, kimi, lightning } from "../extensions/routing/providers.ts";
 
 const [mode, instructionPath, sessionDir] = process.argv.slice(2);
 if (!["A", "B", "Best"].includes(mode) || !instructionPath || !sessionDir) throw new Error("Expected mode, instruction and session directory");
@@ -15,38 +16,57 @@ if (JSON.parse(readFileSync(resolve(pi, "package.json"), "utf8")).version !== "1
 const sdk = await import(pathToFileURL(resolve(pi, "dist/index.js")));
 const cwd = realpathSync(process.cwd());
 const workspace = mkdtempSync(resolve(tmpdir(), "routed-evaluation-"));
-const preset = { A: { model: "google/gemini-4-hydrogen", effort: "high" },
-  B: { model: "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free", effort: "high" } };
+const preset = { A: { model: `google/${flashLite}`, effort: "high" },
+  B: { model: `nvidia/${lightning}`, effort: "low" } };
 let session;
 try {
   process.env.PI_OFFLINE = "1";
   process.env.ROUTED_SCOPE_ROOT = cwd;
+  process.env.ROUTED_EVAL_FILE_TOOLS_ONLY = "yes";
   delete process.env.ROUTED_POLICY_FILE;
   let frozenPolicy;
+  const fixture = process.env.ROUTED_EVAL_FIXTURE === "yes";
   const quotaDir = "/tmp/routed-eval-quota";
   const quotaMounted = readFileSync("/proc/self/mountinfo", "utf8").split("\n")
     .some((line) => line.split(" ")[4] === quotaDir);
-  if (process.env.ROUTED_EVAL_FIXTURE === "yes" && quotaMounted) process.env.ROUTED_QUOTA_DIR = quotaDir;
-  if (process.env.ROUTED_EVAL_FIXTURE !== "yes") {
+  if (fixture) {
+    if (quotaMounted) process.env.ROUTED_QUOTA_DIR = quotaDir;
+    frozenPolicy = JSON.parse(readFileSync(new URL("../policy/routing.flash-lite-lightning.v1.json", import.meta.url), "utf8"));
+    for (const model of frozenPolicy.models) model.availability = "validated"; // Offline fixture only.
+    process.env.ROUTED_NVIDIA_RPM = "40";
+    process.env.ROUTED_NVIDIA_RPD = "20";
+  } else {
     if (process.env.ROUTED_QUOTA_DIR !== quotaDir || !quotaMounted) throw new Error("Expected the shared quota bind mount");
     accessSync(quotaDir, constants.W_OK | constants.X_OK);
     const freeze = JSON.parse(readFileSync(process.env.ROUTED_EVAL_FROZEN_FILE, "utf8"));
     const canonical = readFileSync(new URL("../HELDOUT.md", import.meta.url), "utf8").replaceAll("\r\n", "\n");
-    if (freeze.version !== 1 || freeze.pair !== "alternative" || !freeze.billingConfirmed ||
+    if (freeze.version !== 1 || !["alternative", "flash-lite-lightning"].includes(freeze.pair) || freeze.billingConfirmed !== true ||
         freeze.heldoutSha256 !== createHash("sha256").update(canonical).digest("hex") ||
         freeze.verdicts?.length !== 4 || !["rules", "weighted"].includes(freeze.engine))
       throw new Error("Expected the validated frozen alternative pair");
     frozenPolicy = freeze.policy;
-    for (const [provider, id, tier] of [["nvidia", "moonshotai/kimi-k3.1-pro", 2], ["google", "gemini-3.1-flash-lite", 1]]) {
+    const useLightning = freeze.pair === "flash-lite-lightning";
+    if (useLightning) {
+      const pricing = readFileSync(new URL("../policy/reference-pricing.v1.json", import.meta.url), "utf8").replaceAll("\r\n", "\n");
+      if (freeze.engine !== "rules" || freeze.pricingSha256 !== createHash("sha256").update(pricing).digest("hex") ||
+          !Number.isSafeInteger(freeze.trialCallLimit) || freeze.trialCallLimit < 1)
+        throw new Error("Frozen engine, reference pricing or per-trial request limit invalid");
+      process.env.ROUTED_TRIAL_CALL_LIMIT = String(freeze.trialCallLimit);
+    }
+    const nvidiaModel = useLightning ? lightning : kimi;
+    for (const [provider, id, tier] of [["nvidia", nvidiaModel, useLightning ? 1 : 2], ["google", flashLite, useLightning ? 2 : 1]]) {
       if (frozenPolicy.models.length !== 2 || !frozenPolicy.models.some((model) => model.provider === provider &&
           model.id === id && model.tier === tier && model.availability === "validated" && model.route === "free"))
         throw new Error("Unexpected frozen model pool");
+      for (const mode of ["smoke", "coding"]) if (!freeze.verdicts.some((verdict) => verdict.provider === provider &&
+          verdict.model === id && verdict.mode === mode && verdict.opening >= 33000 &&
+          (verdict.billedUsd === null || verdict.billedUsd === 0))) throw new Error("Missing live frozen verdict");
     }
     process.env.ROUTED_ENGINE = freeze.engine;
     process.env.ROUTED_NVIDIA_RPM = String(freeze.nvidia.rpm);
     process.env.ROUTED_NVIDIA_RPD = String(freeze.nvidia.rpd);
-    preset.A = { model: "nvidia/moonshotai/kimi-k3.1-pro", effort: "low" };
-    preset.B = { model: "google/gemini-3.1-flash-lite", effort: "high" };
+    preset[useLightning ? "B" : "A"] = { model: `nvidia/${nvidiaModel}`, effort: "low" };
+    preset[useLightning ? "A" : "B"] = { model: `google/${flashLite}`, effort: "high" };
   }
   if (mode !== "Best") {
     const policy = frozenPolicy ?? JSON.parse(readFileSync(new URL("../policy/routing.v1.json", import.meta.url), "utf8"));

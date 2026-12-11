@@ -1,0 +1,23 @@
+{
+  "type": "lightning-short-native-probe",
+  "synthetic": false,
+  "requests": 1,
+  "httpStatus": 200,
+  "responseMs": 1139,
+  "elapsedMs": 6598,
+  "requestBytes": 252,
+  "streaming": true,
+  "requestedModel": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "responseModel": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "maxOutputTokens": 1024,
+  "streamUsageRequested": true,
+  "providerFinishReason": "stop",
+  "piStopReason": "stop",
+  "hasText": true,
+  "usage": {
+    "prompt_tokens": 24,
+    "completion_tokens": 106,
+    "total_tokens": 130
+  },
+  "error": null
+}

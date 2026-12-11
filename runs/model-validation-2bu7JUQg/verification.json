@@ -1,0 +1,119 @@
+{
+  "passed": true,
+  "synthetic": false,
+  "provider": "nvidia",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "mode": "coding",
+  "calls": 11,
+  "requestLimit": 20,
+  "openingProviderInputTokens": 34503,
+  "successfulTools": [
+    "read",
+    "read",
+    "read",
+    "write",
+    "write",
+    "write",
+    "write"
+  ],
+  "referenceUsdEstimate": null,
+  "referenceProfile": "Fireworks Nemotron 3.5 Lightning commercial reference, December 2026",
+  "observed": [
+    {
+      "prompt": 34503,
+      "read": 0,
+      "write": null,
+      "output": 164,
+      "billedUsd": null
+    },
+    {
+      "prompt": 34692,
+      "read": 33792,
+      "write": null,
+      "output": 42,
+      "billedUsd": null
+    },
+    {
+      "prompt": 34759,
+      "read": 33792,
+      "write": null,
+      "output": 42,
+      "billedUsd": null
+    },
+    {
+      "prompt": 34826,
+      "read": 33792,
+      "write": null,
+      "output": 71,
+      "billedUsd": null
+    },
+    {
+      "prompt": 35092,
+      "read": 33792,
+      "write": null,
+      "output": 57,
+      "billedUsd": null
+    },
+    {
+      "prompt": 35229,
+      "read": 33792,
+      "write": null,
+      "output": 48,
+      "billedUsd": null
+    },
+    {
+      "prompt": 35321,
+      "read": 33792,
+      "write": null,
+      "output": 1250,
+      "billedUsd": null
+    },
+    {
+      "prompt": 36605,
+      "read": 35904,
+      "write": null,
+      "output": 211,
+      "billedUsd": null
+    },
+    {
+      "prompt": 36849,
+      "read": 35904,
+      "write": null,
+      "output": 616,
+      "billedUsd": null
+    },
+    {
+      "prompt": 37499,
+      "read": 35904,
+      "write": null,
+      "output": 162,
+      "billedUsd": null
+    },
+    {
+      "prompt": 37694,
+      "read": 35904,
+      "write": null,
+      "output": 29,
+      "billedUsd": null
+    }
+  ],
+  "referencePerCall": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  "effort": "low",
+  "wireEffort": null,
+  "cacheCaveat": "Unknown counters or tariffs can leave the reference estimate unknown.",
+  "actualBilledTotal": null,
+  "actualSpendEvidence": "free-tier user attestation; verify billing dashboard separately",
+  "scope": "Controlled native Pi validation; not Harbor, routing evaluation or held-out benchmark."
+}

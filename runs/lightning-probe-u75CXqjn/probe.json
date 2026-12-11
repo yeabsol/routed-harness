@@ -1,0 +1,19 @@
+{
+  "type": "lightning-short-native-probe",
+  "synthetic": false,
+  "requests": 1,
+  "httpStatus": 200,
+  "responseMs": 544,
+  "elapsedMs": 1377,
+  "requestBytes": 250,
+  "streaming": true,
+  "requestedModel": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "responseModel": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "streamUsageRequested": true,
+  "usage": {
+    "prompt_tokens": 24,
+    "completion_tokens": 64,
+    "total_tokens": 88
+  },
+  "error": "stream or completion did not finish successfully"
+}

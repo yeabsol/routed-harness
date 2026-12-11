@@ -33,6 +33,14 @@
       "from": "2026-12-11",
       "rates": { "input": 0.25, "read": 0.025, "write": null, "output": 1.5 },
       "cache": { "minPrompt": 4096, "trailing": 0, "providerLifetimeMs": null, "observationWindowMs": 60000 }
+    },
+    {
+      "model": "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b",
+      "name": "Fireworks Nemotron 3.5 Lightning commercial reference, December 2026",
+      "source": "https://fireworks.ai/models/fireworks/nemotron-lightning-3p5-30b-a3b",
+      "from": "2026-12-11",
+      "rates": { "input": 0.05, "read": 0.01, "write": null, "output": 0.20 },
+      "cache": { "minPrompt": null, "trailing": 0, "providerLifetimeMs": null, "observationWindowMs": 60000 }
     }
   ]
 }

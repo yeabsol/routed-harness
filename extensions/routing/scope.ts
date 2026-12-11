@@ -16,6 +16,7 @@ export function checkPath(root: string, input: string, sensitive: readonly strin
   if (!inside(root, target) || target === root) return false;
   let parent = root;
   for (const part of relative(root, target).split(sep)) {
+    if (part.toLowerCase() === ".git") return false;
     parent = resolve(parent, part);
     if (routine && isSensitive(relative(root, parent), sensitive)) return false;
     try {
@@ -37,14 +38,18 @@ export function checkedRoot(input: string) {
   return root;
 }
 
-export function scanWorkspace(root: string, sensitive: readonly string[], routine: boolean) {
+export function scanWorkspace(root: string, sensitive: readonly string[], routine: boolean, permitGitMetadata = false) {
   const pending = [root];
   while (pending.length) {
     const directory = pending.pop()!;
     for (const entry of readdirSync(directory, { withFileTypes: true })) {
       // Git objects, configuration and history can expose paths outside the working tree.
       const path = resolve(directory, entry.name);
-      if (entry.name.toLowerCase() === ".git" || !checkPath(root, path, sensitive, routine)) return false;
+      if (entry.name.toLowerCase() === ".git") {
+        if (permitGitMetadata && (entry.isDirectory() || entry.isFile())) continue;
+        return false;
+      }
+      if (!checkPath(root, path, sensitive, routine)) return false;
       if (entry.isDirectory()) pending.push(path);
     }
   }

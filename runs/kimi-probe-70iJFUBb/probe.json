@@ -1,0 +1,14 @@
+{
+  "type": "kimi-short-native-probe",
+  "synthetic": false,
+  "requests": 1,
+  "httpStatus": null,
+  "responseMs": null,
+  "elapsedMs": 55685,
+  "requestBytes": 237,
+  "streaming": true,
+  "requestedModel": "moonshotai/kimi-k3.1-pro",
+  "responseModel": null,
+  "usage": null,
+  "error": "request timed out"
+}

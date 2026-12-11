@@ -1,0 +1,34 @@
+{
+  "synthetic": true,
+  "pair": "flash-lite-lightning",
+  "harborVersion": "0.28.0",
+  "launch": {
+    "type": "routed_agent_loaded",
+    "mode": "Best",
+    "sessionId": "01a266be-9aaf-7668-9ef3-914668627dc3",
+    "piVersion": "1.8.0"
+  },
+  "eventCounts": {
+    "policy_decision": 3,
+    "comparison": 1,
+    "request": 3,
+    "usage": 3,
+    "subtask_start": 1,
+    "subtask_end": 1,
+    "trial_usage": 1,
+    "agent_outcome": 1
+  },
+  "sharedQuotaReservations": 5,
+  "harborResult": {
+    "id": "a8c81d13-fa59-49e2-a678-83c32ed68102",
+    "trial_name": "harbor-fixture__RqeXiq8",
+    "task_name": "harbor-fixture",
+    "reward_valid": true,
+    "verifier_result": {
+      "rewards": {
+        "reward": 1.0
+      }
+    },
+    "exception_info": null
+  }
+}

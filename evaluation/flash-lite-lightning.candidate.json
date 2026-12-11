@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "pair": "flash-lite-lightning",
+  "status": "live-validation-complete-awaiting-account-confirmation-and-freeze",
+  "policy": "policy/routing.flash-lite-lightning.v1.json",
+  "pricing": "policy/reference-pricing.v1.json",
+  "A": {
+    "provider": "google",
+    "model": "gemini-3.1-flash-lite",
+    "effort": "high",
+    "quota": {"rpm":15,"rpd":500,"inputTpm":250000,"pacingInputTpm":200000},
+    "liveSmoke": "runs/model-validation-eVzTrbBp/verification.json",
+    "liveCoding": "runs/model-validation-2ZB9xzPm/verification.json"
+  },
+  "B": {
+    "provider": "nvidia",
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "effort": "low",
+    "wireEffort": "endpoint-default",
+    "shortProbe": "runs/lightning-probe-jp1LSGKg/probe.json",
+    "quota": {"rpm":null,"rpd":null,"inputTpm":null},
+    "liveSmoke": "runs/model-validation-0vMETbU4/verification.json",
+    "failedCoding": "runs/model-validation-nVBldzq0/calls.jsonl",
+    "failedCodingRetest": "runs/model-validation-pUdZqsfo/calls.jsonl",
+    "liveCoding": "runs/model-validation-2bu7JUQg/verification.json"
+  },
+  "Best": {"engine":"rules"}
+}

@@ -17,6 +17,7 @@ docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-
     node /source/tests/routing-acceptance.mjs
     node /source/tests/routing-subtask.mjs
     node /source/tests/routing-quota.mjs
+    node /source/tests/routing-lightning.mjs
     if test -f /source/tests/routing-alternative.mjs; then node /source/tests/routing-alternative.mjs; fi
     node /source/tests/continuation-regression.mjs
     node /source/tests/validate-model.mjs offline smoke

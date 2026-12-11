@@ -1,0 +1,10 @@
+{
+  "source": "Sanitized stderr.log and calls.jsonl; original stderr retained locally",
+  "message": "Validation request limit (8) reached before request 9",
+  "sdkAssertion": "Pi validation extension reported an error (1 !== 0)",
+  "processExitCode": 1,
+  "completedHttpRequests": 8,
+  "httpStatus": 200,
+  "requestAbortedBeforeTransport": 9,
+  "workspaceSaved": false
+}

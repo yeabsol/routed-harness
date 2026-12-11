@@ -6,7 +6,7 @@ Build a readable, cost-aware model-routing plugin inside the Pi coding agent for
 
 **Interim milestone.** All three Sim Hours scenarios were admitted, and all six project checks were green. Final saved versions are S01 1.0.3, S02 1.0.3 and S03 1.0.1 in Copperline world 1.1.0. [Final screenshot](interim/evidence/2026-12-10-final-admission.png) · [Admission evidence](interim/ADMISSION.md) · [Frozen prediction clarification](interim/PREDICTIONS-CLARIFICATION.md).
 
-**Final implementation.** The routing extension, child-session routing, engineer commands, task receipts and Harbor decision/verifier linkage have offline acceptance evidence. Official evaluation is pending live validation of the proposed alternative pair and configuration freeze. [Design](DESIGN.md) · [Harbor plan](evaluation/PLAN.md) · [Mandatory deliverables](evaluation/READINESS.md).
+**Final implementation.** The routing extension, child-session routing, engineer commands, task receipts and Harbor decision/verifier linkage have offline acceptance evidence. Flash-Lite and Lightning passed all four live preflight fixtures. Official evaluation awaits account confirmation and the configuration freeze. [Design](DESIGN.md) · [Harbor plan](evaluation/PLAN.md) · [Mandatory deliverables](evaluation/READINESS.md).
 
 Install pinned Pi with `npm install -g @earendil-works/pi-coding-agent@1.8.0`. The Harbor plan uses Harbor 0.28.0, the `evaluation.harbor_agent:RoutedPi` adapter and `node evaluation/heldout-matrix.mjs` to prepare the 15 commands. Pi supplies the agent, tools and context lifecycle. Harbor supplies trial execution and verification. This repository supplies the routing policy, engines, accounting, scope controls and adapter integration.
 

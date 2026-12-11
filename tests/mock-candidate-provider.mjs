@@ -1,23 +1,28 @@
 import assert from "node:assert/strict";
+import { kimi, lightning, nvidiaDefaultPayload } from "../extensions/routing/providers.ts";
 
 let call = 0;
 globalThis.fetch = async (url, init) => {
   const endpoint = url instanceof Request ? url.url : String(url);
   const google = process.env.ROUTED_VALIDATION_TARGET === "google-flash-lite";
-  const model = google ? "gemini-3.1-flash-lite" : "moonshotai/kimi-k3.1-pro";
+  const model = google ? "gemini-3.1-flash-lite" : process.env.ROUTED_VALIDATION_TARGET === "nvidia-lightning" ? lightning : kimi;
   if (!google) assert.equal(endpoint, "https://integrate.api.nvidia.com/v1/chat/completions");
   else assert(endpoint.startsWith("https://generativelanguage.googleapis.com/v1beta/") && endpoint.includes(model));
   const request = JSON.parse(init?.body ?? await url.clone().text());
   if (google) assert.equal(request.generationConfig.thinkingConfig.thinkingLevel, "HIGH");
   else {
     assert.equal(request.model, model);
-    assert.equal(request.reasoning_effort, undefined);
-    assert.equal(request.provider, undefined);
+    assert(nvidiaDefaultPayload(request));
+    assert.equal(request.max_tokens, 8192);
     const headers = new Headers(init?.headers ?? url.headers);
     assert.equal(headers.get("authorization"), "Bearer offline-placeholder-not-a-key");
   }
   const wire = JSON.stringify(request);
   const coding = wire.includes("Repair totalCents");
+  if (model === lightning && coding) {
+    assert.deepEqual((request.tools ?? []).map((tool) => tool.function.name).sort(), ["edit", "read", "write"]);
+    assert(wire.includes("use write to replace"));
+  }
   let name, args;
   call++;
   if (call === 1) [name, args] = ["read", { path: "input.json" }];

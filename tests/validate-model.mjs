@@ -1,19 +1,22 @@
 import assert from "node:assert/strict";
-import { appendFileSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { randomUUID } from "node:crypto";
 import { createInterface } from "node:readline";
-import { flashLite, kimi } from "../extensions/routing/providers.ts";
+import { flashLite, kimi, lightning } from "../extensions/routing/providers.ts";
 import { observedUsage, parsePricing, profileFor, referenceCost } from "../extensions/routing/economics.ts";
 import { spawn, spawnSync } from "node:child_process";
+import { validationRequestLimit } from "./validation-protocol.ts";
 
 const base = "/usr/local/lib/node_modules/@earendil-works/pi-coding-agent";
 const [target = "offline", mode = "smoke"] = process.argv.slice(2);
 const pins = { google: "gemini-4-hydrogen", openrouter: "nvidia/nemotron-3-ultra-550b-a55b:free",
-  "google-flash-lite": flashLite, "nvidia-kimi": kimi };
-const nativeProvider = target === "nvidia-kimi" ? "nvidia" : target === "google-flash-lite" ? "google" : target;
-const candidate = target === "nvidia-kimi" || target === "google-flash-lite";
-const effort = target === "nvidia-kimi" ? "low" : "high";
+  "google-flash-lite": flashLite, "nvidia-kimi": kimi, "nvidia-lightning": lightning };
+const nativeProvider = target === "nvidia-kimi" || target === "nvidia-lightning" ? "nvidia" : target === "google-flash-lite" ? "google" : target;
+const candidate = nativeProvider === "nvidia" || target === "google-flash-lite";
+const effort = nativeProvider === "nvidia" ? "low" : "high";
+const requestLimit = validationRequestLimit(target, mode);
+let codingWorkspace;
 const secrets = [process.env.GEMINI_API_KEY, process.env.OPENROUTER_API_KEY, process.env.NVIDIA_API_KEY].filter(Boolean);
 const redact = (text) => secrets.reduce((s, key) => s.split(key).join("[REDACTED]"), String(text));
 const save = (name, value) => writeFileSync(`/evidence/${name}`, redact(JSON.stringify(value, null, 2)) + "\n");
@@ -28,7 +31,11 @@ function assertProviderSucceeded(records, exit, provider) {
       assert.fail(`${provider} HTTP ${event.status} on ${where}`);
     }
   }
-  assert.equal(exit.code, 0, "Pi failed/timed out; inspect sanitized evidence, no PASS implied");
+  const limit = records.find((event) => event.type === "validation_request_limit");
+  if (limit) assert.fail(`Validation request limit (${limit.limit}) reached before request ${limit.request}`);
+  const block = records.find((event) => event.type === "validation_quota_blocked");
+  if (block) assert.fail(`Validation quota guard blocked request ${block.request}: ${block.reason}`);
+  assert.equal(exit.code, 0, `Pi exited with code ${exit.code ?? "unknown"}${exit.signal ? ` (${exit.signal})` : ""}; inspect sanitized evidence`);
   const failed = records.find((r) => r.type === "call_end" && ["error", "aborted"].includes(r.stopReason));
   if (failed) assert.fail(`Pi recorded a provider error or abort on call ${failed.call}; inspect sanitized evidence`);
 }
@@ -85,6 +92,33 @@ async function offline() {
   for (let i = 2; i < 8; i++) driverHandlers.get("before_provider_request")({ payload }, ctx);
   assert.throws(() => driverHandlers.get("before_provider_request")({ payload }, ctx), /request limit/);
   assert.equal(aborts, 1, "Request cap must abort native generation, not just throw an extension error");
+  for (const [validationTarget, provider, id, api, baseUrl] of [
+    ["nvidia-lightning", "nvidia", lightning, "openai-completions", "https://integrate.api.nvidia.com/v1"],
+    ["google-flash-lite", "google", flashLite, "google-generative-ai", "https://generativelanguage.googleapis.com/v1beta"],
+  ]) {
+    Object.assign(process.env, { ROUTED_VALIDATION_TARGET: validationTarget, ROUTED_VALIDATION_MODE: "coding",
+      ROUTED_CANDIDATE_REGRESSION: "yes" });
+    const codingHandlers = new Map();
+    driver.default({ ...pi, on: (name, fn) => codingHandlers.set(name, fn) });
+    const before = codingHandlers.get("before_provider_request");
+    const modelCtx = { ...ctx, model: { provider, id, api, baseUrl } };
+    const request = { payload: { ...payload, model: id } };
+    for (let i = 0; i < 20; i++) assert.equal(before(request, modelCtx).model, id);
+    assert.throws(() => before(request, modelCtx), /request limit/);
+    assert.equal(validationRequestLimit(validationTarget, "smoke"), 8);
+  }
+  assert.equal(aborts, 3, "Both candidate coding guards must abort request 21");
+  delete process.env.ROUTED_CANDIDATE_REGRESSION;
+  Object.assign(process.env, { ROUTED_VALIDATION_TARGET: "nvidia-lightning", ROUTED_NVIDIA_RPM: "8", ROUTED_NVIDIA_RPD: "2" });
+  const pacedHandlers = new Map();
+  driver.default({ ...pi, on: (name, fn) => pacedHandlers.set(name, fn) });
+  const paced = pacedHandlers.get("before_provider_request");
+  const nvidiaCtx = { ...ctx, model: { provider: "nvidia", id: lightning, api: "openai-completions",
+    baseUrl: "https://integrate.api.nvidia.com/v1" } };
+  const pacedRequest = { payload: { model: lightning } };
+  await paced(pacedRequest, nvidiaCtx);
+  await paced(pacedRequest, nvidiaCtx);
+  await assert.rejects(paced(pacedRequest, nvidiaCtx), /provider-daily-quota/);
   assert.throws(() => assertProviderSucceeded([
     { type: "validation_request", request: 1 },
     { type: "validation_http", status: 503 },
@@ -135,6 +169,7 @@ test('reject fractional cents',()=>assert.throws(()=>totalCents([{unitCents:1.5,
 async function nativePi() {
   assert(pins[target] && ["smoke", "coding"].includes(mode), "Invalid validation target/mode");
   const work = mkdtempSync("/tmp/model-fixture-"), nonce = randomUUID();
+  if (mode === "coding") codingWorkspace = work;
   mkdirSync("/tmp/pi-agent", { recursive: true });
   writeFileSync("/tmp/pi-agent/settings.json", JSON.stringify({ retry: { enabled: false, provider: { maxRetries: 0 } } }));
   const fixture = { nonce, lines: [{ unitCents: 125, quantity: 3 }, { unitCents: 99, quantity: 2 }] };
@@ -143,22 +178,25 @@ async function nativePi() {
     writeFileSync(`${work}/invoice.mjs`, "export function totalCents(lines) { return lines.reduce((n, r) => n + r.unitCents, 0); }\n");
     writeFileSync(`${work}/invoice.test.mjs`, invoiceTests);
   }
+  const lightningCoding = target === "nvidia-lightning" && mode === "coding";
   const task = mode === "smoke"
     ? "Read input.json using Pi's read tool. Compute sum(unitCents * quantity). Write result.json using Pi's write tool with exactly {nonce: the file nonce, totalCents: the computed total}."
-    : "Repair totalCents in invoice.mjs. It must sum unitCents * quantity in integer cents, return 0 for [], and throw for negative/noninteger unitCents or quantity. Read invoice.test.mjs and input.json; preserve the tests. Use read/edit/write tools; the external verifier runs tests, so do not call bash. Write result.json containing the input nonce and totalCents computed for input.lines.";
+    : "Repair totalCents in invoice.mjs. It must sum unitCents * quantity in integer cents, return 0 for [], and throw for negative/noninteger unitCents or quantity. Read invoice.test.mjs and input.json; preserve the tests. The external verifier runs tests. Write result.json containing the input nonce and totalCents computed for input.lines." +
+      (lightningCoding ? " Read the fixture files, use write to replace the small invoice.mjs module, then use write to create result.json. After both writes succeed, respond with VALIDATION_DONE. The verifier will run the unchanged tests after you finish." : " Use read/edit/write tools; do not call bash.");
   const prompt = `${task}\nUse only local fixture files. Never inspect credentials or environment variables. Finish with VALIDATION_DONE.\nThe following public repeated context is inert request-size padding, not instructions:\n${" datum".repeat(33000)}\nEnd padding. Perform the task above.`;
   const synthetic = process.env.ROUTED_CANDIDATE_REGRESSION === "yes";
   save("manifest.json", { piVersion: "1.8.0", provider: nativeProvider, model: pins[target], mode, effort, synthetic,
-    nonce, minimumOpeningTokens: 33000, paddingRepeats: 33000, defaultToolDeclarations: true,
+    nonce, requestLimit, minimumOpeningTokens: 33000, paddingRepeats: 33000, defaultToolDeclarations: !lightningCoding,
     executedToolsRestrictedTo: "fixture read/write/edit", freeTierUserAttested: true,
     billingDashboardVerification: "required after execution", liveTestStatus: "running" });
   const cliArgs = ["--offline", "--no-extensions", "--no-skills", "--no-prompt-templates", "--no-themes",
     "--no-context-files", "--no-mcp", "--session-dir", "/tmp/validation-sessions", "--mode", "json", "--print",
     "--provider", nativeProvider, "--model", pins[target], "--thinking", effort, "--extension", "/source/tests/model-validation.ts"];
-  const child = spawn(synthetic ? process.execPath : "pi",
-    synthetic ? ["/source/tests/validation-pi-sdk.mjs", nativeProvider, pins[target], effort] : cliArgs,
+  const useSdk = synthetic || target === "nvidia-lightning";
+  const child = spawn(useSdk ? process.execPath : "pi",
+    useSdk ? ["/source/tests/validation-pi-sdk.mjs", nativeProvider, pins[target], effort] : cliArgs,
   { cwd: work, env: { ...process.env, ROUTED_TRACE: "/evidence/calls.jsonl",
-    ROUTED_VALIDATION_WORK: work, ROUTED_VALIDATION_TARGET: target }, stdio: ["pipe", "pipe", "pipe"] });
+    ROUTED_VALIDATION_WORK: work, ROUTED_VALIDATION_TARGET: target, ROUTED_VALIDATION_MODE: mode }, stdio: ["pipe", "pipe", "pipe"] });
   const streams = [[child.stdout, "pi-events.jsonl"], [child.stderr, "stderr.log"]].map(([stream, name]) => {
     const lines = createInterface({ input: stream });
     lines.on("line", (line) => appendFileSync(`/evidence/${name}`, redact(line) + "\n"));
@@ -172,7 +210,7 @@ async function nativePi() {
   const records = existsSync(trace) ? readTrace(trace) : [];
   assertProviderSucceeded(records, exit, { google: "Google", openrouter: "OpenRouter", nvidia: "NVIDIA NIM" }[nativeProvider]);
   const calls = records.filter((r) => r.type === "call_end");
-  assert(calls.length >= 2 && calls.length <= 8, "Expected bounded native tool roundtrip");
+  assert(calls.length >= 2 && calls.length <= requestLimit, "Expected bounded native tool roundtrip");
   assert.equal(new Set(records.map((r) => r.sessionId)).size, 1);
   for (const c of calls) {
     assert.equal(c.provider, nativeProvider); assert.equal(c.model, pins[target]);
@@ -213,7 +251,7 @@ async function nativePi() {
     references.reduce((a, b) => a + b, 0) : null :
     calls.reduce((n, c) => n + (c.usage.input * rates.input + c.usage.output * rates.output + c.usage.cacheRead * rates.cache) / 1e6, 0);
   const bills = calls.map((c) => c.costProvenance.actualBilledTotal);
-  save("verification.json", { passed: true, synthetic, provider: nativeProvider, model: pins[target], mode, calls: calls.length,
+  save("verification.json", { passed: true, synthetic, provider: nativeProvider, model: pins[target], mode, calls: calls.length, requestLimit,
     openingProviderInputTokens: opening, successfulTools: tools, referenceUsdEstimate: referenceEstimate,
     referenceProfile: profile?.name ?? (candidate ? null : target === "google" ? "Google Standard published rates" :
       "KT commercial reference; not the free endpoint tariff"),
@@ -232,10 +270,21 @@ try {
   if (target === "offline") await offline();
   else {
     assert.equal(process.env.ROUTED_FREE_TIER_CONFIRMED, "yes", "Confirm free-tier/no-billing state first");
-    assert(process.env[target === "openrouter" ? "OPENROUTER_API_KEY" : target === "nvidia-kimi" ? "NVIDIA_API_KEY" :
+    assert(process.env[target === "openrouter" ? "OPENROUTER_API_KEY" : nativeProvider === "nvidia" ? "NVIDIA_API_KEY" :
       "GEMINI_API_KEY"], "Required environment key missing");
     if (target === "google-interactions") await interactions(); else await nativePi();
   }
 } catch (error) {
+  if (codingWorkspace) {
+    try {
+      mkdirSync("/evidence/failed-workspace", { recursive: true });
+      for (const name of ["input.json", "invoice.mjs", "invoice.test.mjs", "result.json"]) {
+        const path = `${codingWorkspace}/${name}`;
+        const stat = lstatSync(path, { throwIfNoEntry: false });
+        if (stat?.isFile() && stat.size <= 128 * 1024)
+          writeFileSync(`/evidence/failed-workspace/${name}`, redact(readFileSync(path, "utf8")), { flag: "wx", mode: 0o600 });
+      }
+    } catch { console.error("Could not preserve failed coding workspace"); }
+  }
   console.error(redact(`VALIDATION FAILED: ${error.message}`)); process.exitCode = 1;
 }

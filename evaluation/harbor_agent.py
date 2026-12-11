@@ -55,8 +55,8 @@ class RoutedPi(Pi):
             await environment.upload_file(SOURCE / "tests/harbor-fixture/mock-provider.mjs", remote)
             mock = f"--import {remote}"
             env.update({"PI_OFFLINE": "1", "ROUTED_EVAL_FIXTURE": "yes", "GEMINI_API_KEY": "offline-placeholder-not-a-key",
-                        "OPENROUTER_API_KEY": "offline-placeholder-not-a-key",
-                        "ROUTED_FREE_MODELS": "google/gemini-4-hydrogen,openrouter/nvidia/nemotron-3-ultra-550b-a55b:free"})
+                        "NVIDIA_API_KEY": "offline-placeholder-not-a-key",
+                        "ROUTED_FREE_MODELS": "google/gemini-3.1-flash-lite,nvidia/nvidia/nemotron-3.5-lightning-30b-a3b"})
         else:
             freeze = os.environ.get("ROUTED_EVAL_FROZEN_FILE")
             if not freeze:

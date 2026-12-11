@@ -1,0 +1,17 @@
+{
+  "piVersion": "1.8.0",
+  "provider": "nvidia",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "mode": "coding",
+  "effort": "low",
+  "synthetic": false,
+  "nonce": "94d9062a-624d-4b45-a9ea-372fa0abfe93",
+  "requestLimit": 20,
+  "minimumOpeningTokens": 33000,
+  "paddingRepeats": 33000,
+  "defaultToolDeclarations": false,
+  "executedToolsRestrictedTo": "fixture read/write/edit",
+  "freeTierUserAttested": true,
+  "billingDashboardVerification": "required after execution",
+  "liveTestStatus": "running"
+}
