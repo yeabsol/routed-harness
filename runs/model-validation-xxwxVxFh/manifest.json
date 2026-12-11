@@ -1,0 +1,15 @@
+{
+  "piVersion": "1.8.0",
+  "provider": "openrouter",
+  "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "mode": "coding",
+  "effort": "high",
+  "nonce": "c88e4efc-87de-4cac-8680-4b5deff644f9",
+  "minimumOpeningTokens": 33000,
+  "paddingRepeats": 33000,
+  "defaultToolDeclarations": true,
+  "executedToolsRestrictedTo": "fixture read/write/edit",
+  "freeTierUserAttested": true,
+  "billingDashboardVerification": "required after execution",
+  "liveTestStatus": "running"
+}

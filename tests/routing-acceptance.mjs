@@ -7,9 +7,8 @@ import { rules, weighted } from "../extensions/routing/engines.ts";
 import { TaskSignals } from "../extensions/routing/signals.ts";
 import { checkPath, scanWorkspace } from "../extensions/routing/scope.ts";
 
-const configs = parsePolicy(readFileSync(new URL("../policy/routing.v1.json", import.meta.url), "utf8"));
-const models = configs.models.map((model) => ({ ...model, availability: "validated" }));
-const policy = { ...configs, models };
+const policy = parsePolicy(readFileSync(new URL("../policy/routing.v1.json", import.meta.url), "utf8"));
+const models = policy.models;
 const [low, high] = models;
 const choices = new Set(models.map(modelKey));
 const facts = { scope: "routine", available: choices, free: choices, requiredTier: 1,
@@ -17,7 +16,9 @@ const facts = { scope: "routine", available: choices, free: choices, requiredTie
 const lowPick = { model: modelKey(low), effort: "medium", confidence: 0 };
 const highPick = { model: modelKey(high), effort: "high", confidence: 1 };
 
-assert.equal(decide(configs, { ...facts, scope: "sensitive" }, highPick).action, "block");
+assert.equal(high.availability, "validated");
+const provisional = { ...policy, models: [low, { ...high, availability: "provisional" }] };
+assert.equal(decide(provisional, { ...facts, scope: "sensitive" }, highPick).action, "block");
 for (const scope of ["sensitive", "unknown"]) {
   assert.equal(decide(policy, { ...facts, scope }, lowPick).model, highPick.model);
   assert(!mayDispatch(policy, { ...facts, scope }, lowPick));
@@ -67,7 +68,6 @@ console.log("PASS Numeric exits, command window, same-test latch, cooldown, step
 process.env.PI_OFFLINE = "1";
 process.env.OPENROUTER_API_KEY = "offline-placeholder-not-a-key";
 process.env.GEMINI_API_KEY = "offline-placeholder-not-a-key";
-process.env.ROUTED_FREE_MODELS = [...choices].join(",");
 const tmp = mkdtempSync("/tmp/routing-acceptance-");
 const protectedRoot = `${tmp}/protected`;
 const root = `${tmp}/workspace`;
@@ -95,8 +95,6 @@ writeFileSync(commandFile, JSON.stringify({
   toggled: { kind: "test", argv: ["/bin/sh", "-c", "test -f fixed.txt"] },
   real125: { kind: "command", argv: ["/bin/sh", "-c", "exit 125"] },
 }));
-const testPolicyFile = `${tmp}/routing-fixture.json`;
-writeFileSync(testPolicyFile, JSON.stringify(policy));
 
 const completed = { content: "Completed synthetic task." };
 const use = (name, args) => ({ tool_calls: [{
@@ -112,8 +110,8 @@ async function run(label, { cwd = root, denySwitch = false, mutate = false, resp
   process.env.ROUTED_ENGINE = invalidConfig ? "invalid" : engine;
   process.env.ROUTING_GUARD_FIXTURE = denySwitch === "later" ? "switch-later" :
     denySwitch ? "switch" : mutate ? "mismatch" : "";
-  if (testHigh) process.env.ROUTED_POLICY_FILE = testPolicyFile;
-  else delete process.env.ROUTED_POLICY_FILE;
+  process.env.ROUTED_FREE_MODELS = testHigh ? [...choices].join(",") : modelKey(low);
+  delete process.env.ROUTED_POLICY_FILE;
   const agentDir = `${tmp}/agent-${label}`;
   const settingsManager = SettingsManager.inMemory({ retry: { enabled: false } });
   const requests = [];
@@ -199,7 +197,7 @@ for (const [name, args, detail] of [
   ["mismatch", { mutate: true }, "dispatch-policy"],
   ["config", { invalidConfig: true }, "invalid or unreadable"],
   ["outside", { cwd: protectedRoot }, "workspace-scope"],
-  ["provisional", { cwd: protectedRoot, sensitive: true }, "no-compliant-model"],
+  ["unattested-tier-two", { cwd: protectedRoot, sensitive: true }, "no-compliant-model"],
 ]) {
   const result = await run(name, args);
   assert.equal(result.transportAttempts, 0, name);

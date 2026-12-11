@@ -2,7 +2,7 @@
 
 Reviewed December 11, 2026. Deadline is December 12, **23:00 EAT = 20:00 UTC = 23:00 Europe/Istanbul**. Repository and implementation status below reflect the Phase 4 audit before Phase 5.
 
-**Final model-pool validation remains incomplete.** Nemotron passed native Pi smoke validation. Hydrogen returned HTTP 503 on the native GenerateContent requests and on the separate Interactions probe. The high-tier full-request/tool check and the subsequent live coding validation for both models remain pending.
+**Both selected models passed native Pi 1.8.0 smoke and coding validation.** Each opening request reported more than 33,000 input tokens. The earlier Hydrogen HTTP 503s remain part of the record. The operator confirmed Hydrogen's free project, absence of configured billing and that the unchanged key used for both runs matched that project. The policy lists Hydrogen as eligible for tier 2, subject to the launcher attesting the exact free route. [Sanitized billing attestation](runs/model-validation-billing-attestation.md).
 
 ## Repository and platform
 
@@ -11,7 +11,7 @@ Reviewed December 11, 2026. Deadline is December 12, **23:00 EAT = 20:00 UTC = 2
 - Submitted interim files and frozen `PREDICTIONS.md` are untouched. Prediction SHA-256 remains `a12f9300831e656e03412df4c74abfecec37e0451a011c98c38d4edb9a6c0afc`.
 - Existing image: `routed-harness-pi:1.8.0`, ID `sha256:6a3c72c37e22b0b84284e877f28f74ac960db745d682cb79d8941d52c885b170`. Offline inspection confirms Pi and pi-ai **1.8.0**, bundled Google SDK **3.6.1**, Node **22.23.5**, Docker server **29.10.1**.
 - Docker daemon was initially unavailable; the existing user installation was started successfully. No image was pulled.
-- Harbor **0.28.0** remains previously user-verified. It is not on this WSL shell's PATH, and common existing uv/pipx executable locations did not resolve it. This is not proof that it is absent from every environment. Its installed adapter/plugin loading could not be reverified.
+- The operator confirmed Harbor **0.28.0**. The executable did not resolve on the WSL PATH used for this audit. An extension-loaded run through Harbor remains unverified.
 - Static review of official [Harbor 0.28.0 Pi adapter](https://raw.githubusercontent.com/harbor-framework/harbor/v0.28.0/src/harbor/agents/installed/pi.py) identifies `harbor.agents.installed.pi.Pi`, supports selecting a Pi package version, and otherwise installs latest. A future Harbor run must explicitly pin 1.8.0. Its optional MCP adapter supports a different Pi range; do not enable that integration for this test or assume it supports 1.8.0. No Harbor run proving our extension loaded exists yet.
 
 ## R1–R9 implementation audit
@@ -32,7 +32,7 @@ Sim Hours world/scenario features are simulations and are not counted as impleme
 
 The original failed run and corrected successful run remain preserved. The small two-call success is not a 33K-opening, coding-quality, cache-hit, savings or Harbor test. The foundation's `usage.input` is uncached input; output already includes reasoning. Missing raw cache fields must not be turned into confirmed cache zeros. Provider-reported totals and catalogue estimates remain separate.
 
-## Proposed final model pool: eligible candidates, not yet live-validated
+## Selected model pool and commercial reference profiles
 
 | Configuration | Exact Pi provider/model | Published reference USD per million input/output/cache-read | Pi effort choices |
 | --- | --- | --- | --- |
@@ -71,20 +71,30 @@ Google reports tokens, not a billed USD total: `actualBilledTotal` remains null.
 - Existing pinned-Pi continuation regression, `--network none`: passed both the legacy rejection reproduction and corrected two-synthetic-call continuation.
 - New offline regression: passed numeric Google/OpenAI usage, missing versus zero, reasoning/output accounting, provider model version and unknown billed-total handling; passed native-context preservation, fixture tool scope and request/output/zero-price guards.
 - An initial shell quoting error was caught and corrected before the successful offline run. It made no model request.
-- The preparation checks above were offline. The retained live smoke and Interactions results are listed below. Live coding, Harbor execution and held-out evaluation remain outstanding.
+- The preparation checks above were offline. The retained live smoke, coding and Interactions results are listed below. The four successful runs use the independent native Pi validation driver. A live routed session or an extension-loaded Harbor run remains unverified.
 
-## Exact commands for the user (WSL Ubuntu Bash)
+## Live evidence
 
-### Live evidence and follow-up
+| Model and exercise | Opening input tokens | Calls | Successful native tools | Fixture result | Billing provenance |
+| --- | ---: | ---: | ---: | --- | --- |
+| [Hydrogen smoke](runs/model-validation-r3XZXnhf/verification.json) | 34,419 | 3 | 2 | Correct read/write and result | No provider USD total |
+| [Hydrogen coding](runs/model-validation-JsF55Uy3/verification.json) | 34,463 | 4 | 8 | Correct result and 5/5 tests | No provider USD total |
+| [Nemotron smoke](runs/model-validation-5sLbQDf7/verification.json) | 34,738 | 3 | 2 | Correct read/write and result | Provider-reported $0 on every call |
+| [Nemotron coding](runs/model-validation-xxwxVxFh/verification.json) | 34,783 | 4 | 5 | Correct result and 5/5 tests | Provider-reported $0 on every call |
+
+The saved traces corroborate each verdict, including exact request and returned model IDs, wire effort high, provider input/output usage and completed native tool results. The fixtures returned the expected nonce and total. The coding test logs report five passes and no failures for each repair. An independent rerun of the same tests on both saved repairs also passed 5/5 in the pinned image with networking disabled. The traces establish the requested wire effort. They do not independently establish how much reasoning effort each provider applied.
+
+Both providers reported positive cache reads on later calls. Hydrogen coding reported 32,414, 32,966 and 33,620 cached input tokens in calls 2–4. Its opening cache field was absent in both runs. Nemotron coding reported 0, 30,688, 35,072 and 35,072 cached input tokens, and explicit zero cache-write tokens on each call. These single-model runs do not establish cache lifetime, cache behavior across switches, or realized savings. [Hydrogen coding trace](runs/model-validation-JsF55Uy3/calls.jsonl), [Nemotron coding trace](runs/model-validation-xxwxVxFh/calls.jsonl).
+
+Google reports token usage but supplies no billed USD total in these traces. Both manifests record a free-tier attestation. The operator's subsequent check confirmed that the unchanged Ubuntu key belonged to `Routed-harness-project`, which had no billing account or configured spend. The traces contain no Google project identifier. OpenRouter's dashboard confirmed zero expenditure in addition to the per-call zero totals. [Sanitized billing attestation](runs/model-validation-billing-attestation.md).
 
 - Three native Hydrogen smoke attempts returned HTTP **503 UNAVAILABLE** on the opening GenerateContent request. The latest requested 204,079 bytes at Pi's request hook. None produced raw usage or tool activity. The zero-filled token counters represent unavailable measurements. The verifier now reports the HTTP error ahead of the unchanged roundtrip and token assertions. [First trace](runs/model-validation-ZPHkEDg0/calls.jsonl), [second trace](runs/model-validation-MKZSZch3/calls.jsonl), [latest trace](runs/model-validation-nbrNkL0N/calls.jsonl).
-- Nemotron passed with 34,738 opening input tokens, three native calls, successful read/write tools and provider-reported zero cost. [Smoke verdict](runs/model-validation-5sLbQDf7/verification.json), [call trace](runs/model-validation-5sLbQDf7/calls.jsonl).
-- The short Interactions diagnostic also returned HTTP 503. It used the API revision from Google's REST example and retained the status without the error body. The cause of the 503s and live Interactions capability remain unverified. [Diagnostic result](runs/model-validation-b13Me6qq/interactions.json), [Google REST example](https://aistudio.google.com/docs/thinking).
-- The repository preserves compact call traces, run manifests, the successful fixture result and verdict, and the Interactions status. Verbose Pi event dumps and stderr logs are local diagnostics.
+- The short Interactions diagnostic also returned HTTP 503. It retained the status without the error body. The subsequent native GenerateContent successes resolve native availability for those runs without establishing the original cause or validating Interactions. [Diagnostic result](runs/model-validation-b13Me6qq/interactions.json), [Google REST example](https://aistudio.google.com/docs/thinking).
+- Keep compact call traces, manifests, verdicts, fixture results, coding test logs and repaired fixture files as evidence. Keep verbose Pi event dumps and stderr logs local.
 - If the probe passes, the smallest documented Pi integration point is a separate provider registered with `pi.registerProvider` and a custom `streamSimple`, as described in the pinned image's `docs/custom-provider.md`. A bounded, non-streaming Interactions request can supply Pi's assistant event stream. The adapter must serialize Pi's transcript and tool schemas, preserve provider thought steps and tool call IDs across stateless turns, map tool results and usage, and forward request hooks and cancellation. Pi continues to execute tools and own session history. Google requires the model-generated steps to be replayed unchanged with `store:false`. A base URL change alone still uses GenerateContent. See [Google's stateless function calling contract](https://aistudio.google.com/docs/function-calling#stateless-function-calling).
 - Conditional alternate high-tier candidate: `gemini-3.6-flash` **Priority**. Google's December pricing lists Free Tier access and commercial references of **$1.35 input / $6.75 output per million tokens**. Against the Nemotron KT reference ($0.25 / $2.00), that gives **5.4× / 3.375×**. Standard ($0.75 / $3.75) gives **3× / 1.875×** and fails the output threshold. Pi catalogs the model with Standard rates, while Google documents Priority via Interactions with `service_tier: "priority"`. Treat this as a pricing-qualified candidate conditional on actual account access, the tutor accepting the matching Priority reference, and a successful full Pi smoke. No fallback has been configured. See [Google pricing](https://aistudio.google.com/docs/pricing#gemini-3.6-flash), [Priority API](https://aistudio.google.com/docs/priority-inference) and [Nemotron KT rates](https://openrouter.ai/nvidia/nemotron-3-ultra-550b-a55b).
 
-### Execution
+## Reproduction commands (WSL Ubuntu Bash)
 
 Check the existing tools first; activate your original Harbor environment if its command is missing. Do not install or upgrade anything as part of these commands.
 
@@ -143,4 +153,4 @@ The authored coding fixture is a small genuine source repair, not evidence of ge
 - **Why not simply point Pi at Interactions?** The wire schema and tool/thought representations differ. SDK support alone does not change the adapter Pi actually calls.
 - **Does zero normalized cache mean a known miss?** No. Check retained raw presence. Google output includes thinking; do not add it again. Google token usage alone does not report billed USD.
 - **What does a 503 establish?** Service failure for that request, not invalid credentials, universal incompatibility or a successful retry. Record it, stop bounded tests and respect limits.
-- **What remains before final delivery?** Live validation, a verified Harbor environment/extension-loaded trace, R1–R9 completion, the shared held-out evaluation after authorization, and evidence-backed final artifacts. Admission and a small smoke test do not complete those requirements.
+- **What remains before final delivery?** Live routing through the pinned Harbor integration, the remaining routing requirements, and the authorized held-out evaluation with supporting evidence.

@@ -2,7 +2,7 @@
   "version": 1,
   "models": [
     {"provider":"openrouter","id":"nvidia/nemotron-3-ultra-550b-a55b:free","tier":1,"efforts":["medium","high"],"availability":"validated","route":"free"},
-    {"provider":"google","id":"gemini-4-hydrogen","tier":2,"efforts":["medium","high"],"availability":"provisional","route":"free"}
+    {"provider":"google","id":"gemini-4-hydrogen","tier":2,"efforts":["medium","high"],"availability":"validated","route":"free"}
   ],
   "taskCeilingUsd": 0,
   "latencyTargetMs": 30000,

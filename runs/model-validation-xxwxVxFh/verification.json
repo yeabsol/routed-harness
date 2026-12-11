@@ -1,0 +1,21 @@
+{
+  "passed": true,
+  "provider": "openrouter",
+  "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "mode": "coding",
+  "calls": 4,
+  "openingProviderInputTokens": 34783,
+  "successfulTools": [
+    "read",
+    "read",
+    "read",
+    "edit",
+    "write"
+  ],
+  "referenceUsdEstimate": 0.02268395,
+  "referenceProfile": "KT commercial reference; not the free endpoint tariff",
+  "cacheCaveat": "Use raw usage to distinguish missing cache fields from measured zero; this estimate uses Pi-normalized counts.",
+  "actualBilledTotal": 0,
+  "actualSpendEvidence": "provider-reported zero for every call",
+  "scope": "Controlled native Pi validation; not Harbor, routing evaluation or held-out benchmark."
+}

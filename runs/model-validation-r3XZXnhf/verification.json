@@ -1,0 +1,18 @@
+{
+  "passed": true,
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "mode": "smoke",
+  "calls": 3,
+  "openingProviderInputTokens": 34419,
+  "successfulTools": [
+    "read",
+    "write"
+  ],
+  "referenceUsdEstimate": 0.06579112499999999,
+  "referenceProfile": "Google Standard published rates",
+  "cacheCaveat": "Use raw usage to distinguish missing cache fields from measured zero; this estimate uses Pi-normalized counts.",
+  "actualBilledTotal": null,
+  "actualSpendEvidence": "free-tier user attestation; verify billing dashboard separately",
+  "scope": "Controlled native Pi validation; not Harbor, routing evaluation or held-out benchmark."
+}
