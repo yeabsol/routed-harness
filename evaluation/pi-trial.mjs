@@ -65,6 +65,15 @@ try {
     process.env.ROUTED_ENGINE = freeze.engine;
     process.env.ROUTED_NVIDIA_RPM = String(freeze.nvidia.rpm);
     process.env.ROUTED_NVIDIA_RPD = String(freeze.nvidia.rpd);
+    if (freeze.nvidiaQuotaMode === "local-ceilings") {
+      const attestation = freeze.operatorAttestation;
+      const declaredQuota = attestation?.nvidia?.providerModelQuota;
+      if (!useLightning || attestation?.source !== "operator-attestation" || attestation.google?.dailyResetUtcHour !== 8 ||
+          !declaredQuota || ["rpm", "rpd", "remaining", "reset", "inputTpm"].some((key) => declaredQuota[key] !== null))
+        throw new Error("Invalid conditional quota attestation");
+      process.env.ROUTED_NVIDIA_QUOTA_MODE = "local-ceilings";
+      process.env.ROUTED_GOOGLE_RESET_UTC = "8";
+    }
     preset[useLightning ? "B" : "A"] = { model: `nvidia/${nvidiaModel}`, effort: "low" };
     preset[useLightning ? "A" : "B"] = { model: `google/${flashLite}`, effort: "high" };
   }

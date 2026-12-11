@@ -54,6 +54,22 @@ throttle.throttle("google", "daily", null, now);
 assert.equal(throttle.reserve("google", 1, limits, now + 60_000).reason, "provider-daily-quota");
 assert("id" in throttle.reserve("google", 1, limits, now + 86_400_000));
 
+const reset = Date.parse("2026-12-12T08:00:00Z");
+const accounts = new QuotaLedger();
+const nvidiaLocal = { minute: 1, day: 1, input: Infinity, localOnly: true };
+const googleWindow = { minute: 3, day: 1, input: 200_000, dailyResetUtcHour: 8 };
+assert("id" in accounts.reserve("google", 10, googleWindow, reset - 1000));
+assert.equal(accounts.reserve("google", 10, googleWindow, reset - 1).reason, "provider-daily-quota");
+assert("id" in accounts.reserve("google", 10, googleWindow, reset));
+assert("id" in accounts.reserve("nvidia", 0, nvidiaLocal, reset - 1000));
+assert.equal(accounts.reserve("nvidia", 0, nvidiaLocal, reset).reason, "local-daily-ceiling");
+accounts.throttle("nvidia", "daily", null, reset);
+assert.equal(accounts.reserve("nvidia", 0, nvidiaLocal, reset + 1).reason, "provider-daily-quota");
+const googleThrottle = new QuotaLedger();
+googleThrottle.throttle("google", "daily", 1000, reset - 50_000, 8);
+assert.equal(googleThrottle.reserve("google", 10, googleWindow, reset - 1).reason, "provider-daily-quota");
+assert("id" in googleThrottle.reserve("google", 10, googleWindow, reset));
+
 const brief = new QuotaLedger();
 brief.throttle("google", "minute", 1000, Date.now() - 975);
 const waiting = new TrialBudget(Infinity, undefined, brief, true);

@@ -6,10 +6,15 @@ export const minuteMs = 60_000;
 const dayMs = 24 * 60 * minuteMs;
 export const maxQuotaWaitMs = 60_000;
 export type Reservation = { id: string; provider: string; at: number; input: number };
-export type QuotaLimits = { minute: number; day: number; input: number };
+export type QuotaLimits = { minute: number; day: number; input: number; localOnly?: boolean; dailyResetUtcHour?: number };
 type Block = { kind: "minute" | "daily" | "unknown"; until: number };
 type State = { version: 1; requests: Reservation[]; blocks: Record<string, Block> };
 const empty = (): State => ({ version: 1, requests: [], blocks: {} });
+const hourMs = 60 * minuteMs;
+
+export function quotaDayStart(now: number, utcHour: number) {
+  return Math.floor((now - utcHour * hourMs) / dayMs) * dayMs + utcHour * hourMs;
+}
 
 export class QuotaLedger {
   private state = empty();
@@ -45,11 +50,14 @@ export class QuotaLedger {
   }
 
   reserve(provider: string, input: number, limits: QuotaLimits, now: number):
-    Reservation | { reason: "provider-daily-quota" | "provider-quota-unknown" | "provider-input-too-large" | "provider-minute-quota"; waitMs?: number } {
+    Reservation | { reason: "provider-daily-quota" | "provider-quota-unknown" | "provider-input-too-large" | "provider-minute-quota" | "local-daily-ceiling" | "local-minute-ceiling"; waitMs?: number } {
     return this.transact(now, (state) => {
       const all = state.requests.filter((row) => row.provider === provider);
       const block = state.blocks[provider];
-      if (all.length >= limits.day || block?.kind === "daily") return { reason: "provider-daily-quota" };
+      if (block?.kind === "daily") return { reason: "provider-daily-quota" };
+      const dayStart = limits.dailyResetUtcHour === undefined ? now - dayMs + 1 : quotaDayStart(now, limits.dailyResetUtcHour);
+      const daily = all.filter((row) => row.at >= dayStart);
+      if (daily.length >= limits.day) return { reason: limits.localOnly ? "local-daily-ceiling" : "provider-daily-quota" };
       if (block?.kind === "unknown") return { reason: "provider-quota-unknown" };
       if (input > limits.input) return { reason: "provider-input-too-large" };
       const window = all.filter((row) => row.at > now - minuteMs);
@@ -59,7 +67,7 @@ export class QuotaLedger {
         readyAt = Math.max(readyAt, window[i].at + minuteMs);
         total -= window[i].input;
       }
-      if (readyAt > now) return { reason: "provider-minute-quota", waitMs: readyAt - now };
+      if (readyAt > now) return { reason: block ? "provider-minute-quota" : limits.localOnly ? "local-minute-ceiling" : "provider-minute-quota", waitMs: readyAt - now };
       const reservation = { id: randomUUID(), provider, at: now, input };
       state.requests.push(reservation);
       return reservation;
@@ -74,10 +82,11 @@ export class QuotaLedger {
     });
   }
 
-  throttle(provider: string, kind: Block["kind"], delay: number | null, now: number) {
+  throttle(provider: string, kind: Block["kind"], delay: number | null, now: number, dailyResetUtcHour?: number) {
     this.transact(now, (state) => {
-      const until = now + Math.max(kind === "daily" ? dayMs : kind === "unknown" ? minuteMs : 1000,
-        Math.min(dayMs, delay ?? minuteMs));
+      const floor = kind === "daily" ? (dailyResetUtcHour === undefined ? now : quotaDayStart(now, dailyResetUtcHour)) + dayMs :
+        now + (kind === "unknown" ? minuteMs : 1000);
+      const until = Math.max(floor, now + Math.min(dayMs, delay ?? minuteMs));
       const existing = state.blocks[provider];
       if (!existing || existing.until <= until) state.blocks[provider] = { kind, until };
     });

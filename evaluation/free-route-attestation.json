@@ -1,0 +1,24 @@
+{
+  "source": "operator-attestation",
+  "google": {
+    "project": "Routed-harness-project",
+    "model": "gemini-3.1-flash-lite",
+    "billingAccountConnected": false,
+    "billingChangedSinceValidation": false,
+    "rpm": 15,
+    "inputTpm": 250000,
+    "rpd": 500,
+    "dailyResetUtcHour": 8,
+    "providerReportedBilledUsd": null
+  },
+  "nvidia": {
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "freeEndpointAvailable": true,
+    "accountAdvertisedRpmCeiling": 40,
+    "paidAccessEnabled": false,
+    "providerModelQuota": {"rpm": null, "rpd": null, "remaining": null, "reset": null, "inputTpm": null},
+    "providerReportedBilledUsd": null
+  },
+  "localEvaluationCeilings": {"nvidiaRpm": 10, "nvidiaRpd": 500, "trialRequests": 60},
+  "chargesKnownToOperator": false
+}

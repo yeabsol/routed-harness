@@ -138,8 +138,10 @@ function loadRuntime() {
   const permitGitMetadata = commands.size === 0 && process.env.ROUTED_EVAL_FILE_TOOLS_ONLY === "yes";
   return { engine, engineId, commands, root, policy, pricing, configuredScope, free, childFree, artifacts, permitGitMetadata,
     trial: new TrialBudget(callLimit === undefined ? Infinity : Number(callLimit),
-      rpm !== undefined || rpd !== undefined ? { minute: Number(rpm), day: Number(rpd) } : undefined,
-      new QuotaLedger(process.env.ROUTED_QUOTA_DIR), Boolean(process.env.ROUTED_QUOTA_DIR)) };
+      rpm !== undefined || rpd !== undefined ? { minute: Number(rpm), day: Number(rpd),
+        localOnly: process.env.ROUTED_NVIDIA_QUOTA_MODE === "local-ceilings" } : undefined,
+      new QuotaLedger(process.env.ROUTED_QUOTA_DIR), Boolean(process.env.ROUTED_QUOTA_DIR),
+      process.env.ROUTED_GOOGLE_RESET_UTC === "8" ? 8 : undefined) };
 }
 
 type Runtime = ReturnType<typeof loadRuntime> & {

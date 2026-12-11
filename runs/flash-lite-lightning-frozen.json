@@ -1,0 +1,128 @@
+{
+  "version": 1,
+  "pair": "flash-lite-lightning",
+  "policy": {
+    "version": 1,
+    "models": [
+      {
+        "provider": "google",
+        "id": "gemini-3.1-flash-lite",
+        "tier": 2,
+        "efforts": [
+          "medium",
+          "high"
+        ],
+        "availability": "validated",
+        "route": "free"
+      },
+      {
+        "provider": "nvidia",
+        "id": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "tier": 1,
+        "efforts": [
+          "low"
+        ],
+        "availability": "validated",
+        "route": "free"
+      }
+    ],
+    "taskCeilingUsd": 0,
+    "latencyTargetMs": 30000,
+    "sensitivePaths": [
+      "payments",
+      "auth"
+    ],
+    "sensitiveFloor": 2,
+    "stepUp": {
+      "failedTests": 1,
+      "failedCommands": 2,
+      "commandWindow": 3
+    },
+    "stepDown": {
+      "cleanTurns": 3
+    },
+    "cooldownTurns": 2
+  },
+  "engine": "rules",
+  "billingConfirmed": true,
+  "nvidia": {
+    "rpm": 10,
+    "rpd": 500
+  },
+  "verdicts": [
+    {
+      "provider": "nvidia",
+      "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "mode": "smoke",
+      "opening": 34621,
+      "billedUsd": null,
+      "evidenceDirectory": "model-validation-0vMETbU4",
+      "verdictSha256": "71dd20165f9f74e3f152a25c4f4357e1ca48f68700de54f2b547599df70b47bc"
+    },
+    {
+      "provider": "nvidia",
+      "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "mode": "coding",
+      "opening": 34503,
+      "billedUsd": null,
+      "evidenceDirectory": "model-validation-2bu7JUQg",
+      "verdictSha256": "1c8546a2ca01e62a4196578c577436fdb851ba99f2884b50d22401380b8b9e48"
+    },
+    {
+      "provider": "google",
+      "model": "gemini-3.1-flash-lite",
+      "mode": "smoke",
+      "opening": 34375,
+      "billedUsd": null,
+      "evidenceDirectory": "model-validation-eVzTrbBp",
+      "verdictSha256": "8af21de3ac4a8b7f7bba9730b4b2ed61fe9d4cf93bab1877e38887f8c02b99a5"
+    },
+    {
+      "provider": "google",
+      "model": "gemini-3.1-flash-lite",
+      "mode": "coding",
+      "opening": 34423,
+      "billedUsd": null,
+      "evidenceDirectory": "model-validation-2ZB9xzPm",
+      "verdictSha256": "34eb6d2f15e94a036e3ccf4cb0cd13b59950273e98c1056d67edba2e83e9e204"
+    }
+  ],
+  "nvidiaQuotaMode": "local-ceilings",
+  "operatorAttestation": {
+    "source": "operator-attestation",
+    "google": {
+      "project": "Routed-harness-project",
+      "model": "gemini-3.1-flash-lite",
+      "billingAccountConnected": false,
+      "billingChangedSinceValidation": false,
+      "rpm": 15,
+      "inputTpm": 250000,
+      "rpd": 500,
+      "dailyResetUtcHour": 8,
+      "providerReportedBilledUsd": null
+    },
+    "nvidia": {
+      "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "freeEndpointAvailable": true,
+      "accountAdvertisedRpmCeiling": 40,
+      "paidAccessEnabled": false,
+      "providerModelQuota": {
+        "rpm": null,
+        "rpd": null,
+        "remaining": null,
+        "reset": null,
+        "inputTpm": null
+      },
+      "providerReportedBilledUsd": null
+    },
+    "localEvaluationCeilings": {
+      "nvidiaRpm": 10,
+      "nvidiaRpd": 500,
+      "trialRequests": 60
+    },
+    "chargesKnownToOperator": false
+  },
+  "pricingSha256": "223280f20870d4ea08c8daf170af74e9763a804281b824933717fb5d5399fd1f",
+  "trialCallLimit": 60,
+  "heldoutSha256": "1e54e1e503b035444d65bed8712feeefcb5d2a5ed26ba2ebffe68e644bb30e75"
+}

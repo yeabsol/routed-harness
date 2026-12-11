@@ -10,6 +10,7 @@ const nvidia = "--allow-agent-host integrate.api.nvidia.com";
 const google = "--allow-agent-host generativelanguage.googleapis.com";
 const useLegacyPair = process.argv.includes("--legacy-kimi");
 const allowedHosts = { A: useLegacyPair ? nvidia : google, B: useLegacyPair ? google : nvidia, Best: `${nvidia} ${google}` };
-for (const mode of ["A", "B", "Best"])
+// Give Best first access to both quota pools while routing still needs either.
+for (const mode of useLegacyPair ? ["A", "B", "Best"] : ["Best", "B", "A"])
   for (const id of ids)
     console.log(`PYTHONPATH="$PWD" PYTHONDONTWRITEBYTECODE=1 harbor run -t swe-rebench/${id} -a evaluation.harbor_agent:RoutedPi --ak evaluation_mode=${mode} ${allowedHosts[mode]} --mounts "\${ROUTED_EVAL_MOUNTS:?Set the shared quota mount}" --jobs-dir runs/heldout -n 1 -k 1 --max-retries 0`);

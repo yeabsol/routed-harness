@@ -21,21 +21,18 @@ The [corrected live probe](../runs/lightning-probe-jp1LSGKg/probe.json) complete
 
 Flash-Lite's existing coding verdict remains valid for the freeze gate because it passed under the tighter cap with the same completion and correctness checks. Its preflight usage and elapsed time are unsuitable for comparing against a Lightning run with different tool exposure and request headroom.
 
-Confirm NVIDIA Build's exact Lightning RPM, daily cap, remaining allowance, reset time, and any additional token limit. Confirm NVIDIA Build's free trial and Google AI Studio's no-billing project show zero actual charges for validation and remain free for evaluation. From WSL at the repository root, enter the confirmed limits and one common per-trial request ceiling that leaves room for Best on both providers:
+The operator confirmed the free Google and NVIDIA routes and reported no known charges. NVIDIA's model-specific RPM, daily cap, remaining allowance, reset and token rate are undisclosed. The conditional freeze records these fields as unknown and uses local ceilings of 10 RPM and 500 requests per rolling 24 hours. The source is an operator attestation and provider-billed telemetry remains unknown. The challenge brief and final rubric do not prescribe verified numeric NVIDIA quotas as a freeze condition. [Operator attestation](free-route-attestation.json).
 
 ```bash
-read -rp 'Verified Lightning requests per minute: ' ROUTED_NVIDIA_RPM
-read -rp 'Verified Lightning requests per day: ' ROUTED_NVIDIA_RPD
-read -rp 'Shared per-trial request ceiling: ' ROUTED_TRIAL_CALL_LIMIT
-export ROUTED_NVIDIA_RPM ROUTED_NVIDIA_RPD ROUTED_TRIAL_CALL_LIMIT
-export ROUTED_ALTERNATIVE_BILLING_CONFIRMED=yes ROUTED_ENGINE=rules
+export ROUTED_NVIDIA_RPM=10 ROUTED_NVIDIA_RPD=500 ROUTED_TRIAL_CALL_LIMIT=60
+export ROUTED_ALTERNATIVE_BILLING_CONFIRMED=yes ROUTED_NVIDIA_QUOTA_MODE=local-ceilings ROUTED_ENGINE=rules
 docker run --rm --network none --user "$(id -u):$(id -g)" \
   --mount "type=bind,src=$PWD,dst=/source" --workdir /source \
   --env ROUTED_ALTERNATIVE_BILLING_CONFIRMED --env ROUTED_NVIDIA_RPM --env ROUTED_NVIDIA_RPD \
-  --env ROUTED_TRIAL_CALL_LIMIT --env ROUTED_ENGINE \
+  --env ROUTED_TRIAL_CALL_LIMIT --env ROUTED_NVIDIA_QUOTA_MODE --env ROUTED_ENGINE \
   --entrypoint node routed-harness-pi:1.8.0 evaluation/freeze-alternative.mjs --lightning \
   runs/flash-lite-lightning-frozen.json runs/model-validation-0vMETbU4 runs/model-validation-2bu7JUQg \
   runs/model-validation-eVzTrbBp runs/model-validation-2ZB9xzPm
 ```
 
-The freeze writes a new file with the manifest, reference pricing and verdict digests, the rules engine, the policy, and the shared per-trial ceiling. [NVIDIA NIM quota FAQ](https://forums.developer.nvidia.com/t/nvidia-nim-faq/300317) · [Exact launch commands](PLAN.md#later-official-runs).
+The freeze binds the manifest, reference pricing and verdict digests, policy, rules engine, shared per-trial ceiling, and the operator attestation. [NVIDIA NIM quota FAQ](https://forums.developer.nvidia.com/t/nvidia-nim-faq/300317) · [Serial launch](PLAN.md#later-official-runs).

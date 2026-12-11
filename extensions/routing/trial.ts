@@ -17,20 +17,22 @@ export class TrialBudget {
   private readonly calls = new Map<string, Usage>();
   private attempts = 0;
   private readonly callLimit: number;
-  private readonly nvidia?: { minute: number; day: number };
+  private readonly nvidia?: { minute: number; day: number; localOnly?: boolean };
+  private readonly googleDailyResetUtcHour?: number;
   private readonly ledger: QuotaLedger;
   private readonly pace: boolean;
 
-  constructor(callLimit = Infinity, nvidia?: { minute: number; day: number },
-    ledger = new QuotaLedger(), pace = false) {
+  constructor(callLimit = Infinity, nvidia?: { minute: number; day: number; localOnly?: boolean },
+    ledger = new QuotaLedger(), pace = false, googleDailyResetUtcHour?: number) {
     if (callLimit !== Infinity && (!Number.isSafeInteger(callLimit) || callLimit < 1))
       throw new Error("Invalid trial request limit");
     this.callLimit = callLimit;
     if (nvidia && (!Number.isSafeInteger(nvidia.minute) || nvidia.minute < 1 || nvidia.minute > 40 ||
-        !Number.isSafeInteger(nvidia.day) || nvidia.day < 1)) throw new Error("Invalid verified NVIDIA quota");
+        !Number.isSafeInteger(nvidia.day) || nvidia.day < 1)) throw new Error("Invalid NVIDIA dispatch ceilings");
     this.nvidia = nvidia;
     this.ledger = ledger;
     this.pace = pace;
+    this.googleDailyResetUtcHour = googleDailyResetUtcHour;
   }
 
   beginTask() {
@@ -43,7 +45,7 @@ export class TrialBudget {
     if (this.spendViolation) return { reason: "zero-spend" } as const;
     if (this.attempts >= this.callLimit || !Object.hasOwn(limits, provider)) return { reason: "provider-quota" } as const;
     const name = provider as keyof typeof limits;
-    const limit = name === "google" && model === flashLite ? { minute: 15, day: 500, input: 200_000 } :
+    const limit = name === "google" && model === flashLite ? { minute: 15, day: 500, input: 200_000, dailyResetUtcHour: this.googleDailyResetUtcHour } :
       name === "nvidia" && this.nvidia ? { ...limits.nvidia, ...this.nvidia } : limits[name];
     // Allow headroom above the context estimate until the provider reports usage.
     const input = name === "google" ? Math.ceil(estimatedPrompt * 1.2) + 1024 : 0;
@@ -67,7 +69,7 @@ export class TrialBudget {
   }
 
   throttle(provider: string, kind: "minute" | "daily" | "unknown", ms: number | null) {
-    this.ledger.throttle(provider, kind, ms, Date.now());
+    this.ledger.throttle(provider, kind, ms, Date.now(), provider === "google" ? this.googleDailyResetUtcHour : undefined);
   }
 
   record(entry: Usage, reservation: Reservation) {

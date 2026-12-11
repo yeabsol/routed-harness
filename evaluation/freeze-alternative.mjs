@@ -12,8 +12,10 @@ const nvidiaModel = useLightning ? lightning : kimi;
 assert(output && nimSmoke && nimCoding && googleSmoke && googleCoding, "Expected destination and four live evidence directories");
 assert.equal(process.env.ROUTED_ALTERNATIVE_BILLING_CONFIRMED, "yes", "Confirm both free routes and post-run account expenditure");
 const rpm = Number(process.env.ROUTED_NVIDIA_RPM), rpd = Number(process.env.ROUTED_NVIDIA_RPD);
+const quotaMode = process.env.ROUTED_NVIDIA_QUOTA_MODE ?? "provider-confirmed";
+assert(quotaMode === "provider-confirmed" || (useLightning && quotaMode === "local-ceilings"), "Invalid NVIDIA quota provenance");
 assert(Number.isSafeInteger(rpm) && rpm > 0 && rpm <= 40 && Number.isSafeInteger(rpd) && rpd > 0,
-  "Enter the verified NVIDIA model RPM and daily quota");
+  "Enter valid NVIDIA dispatch ceilings");
 const verdicts = [];
 for (const [directory, provider, model, mode] of [
   [nimSmoke, "nvidia", nvidiaModel, "smoke"], [nimCoding, "nvidia", nvidiaModel, "coding"],
@@ -43,9 +45,15 @@ const trialCallLimit = Number(process.env.ROUTED_TRIAL_CALL_LIMIT);
 if (useLightning) assert(Number.isSafeInteger(trialCallLimit) && trialCallLimit >= 1 && trialCallLimit <= rpd && trialCallLimit <= 500,
   "Set one per-trial request ceiling within both confirmed daily limits");
 const pricing = readFileSync(new URL("../policy/reference-pricing.v1.json", import.meta.url), "utf8").replaceAll("\r\n", "\n");
-writeFileSync(output, JSON.stringify({ version: 1, pair: useLightning ? "flash-lite-lightning" : "alternative", policy, engine,
+const attestation = quotaMode === "local-ceilings" ? JSON.parse(readFileSync(new URL("./free-route-attestation.json", import.meta.url), "utf8")) : null;
+if (attestation) assert.deepEqual({ nvidiaRpm: rpm, nvidiaRpd: rpd, trialRequests: trialCallLimit },
+  attestation.localEvaluationCeilings, "Local ceilings must match the operator attestation");
+const contents = JSON.stringify({ version: 1, pair: useLightning ? "flash-lite-lightning" : "alternative", policy, engine,
   billingConfirmed: true, nvidia: { rpm, rpd }, verdicts,
+  ...(attestation ? { nvidiaQuotaMode: quotaMode, operatorAttestation: attestation } : {}),
   pricingSha256: createHash("sha256").update(pricing).digest("hex"),
   ...(useLightning ? { trialCallLimit } : {}),
-  heldoutSha256: createHash("sha256").update(canonical).digest("hex") }, null, 2) + "\n", { flag: "wx", mode: 0o600 });
+  heldoutSha256: createHash("sha256").update(canonical).digest("hex") }, null, 2) + "\n";
+if (existsSync(output)) assert.equal(readFileSync(output, "utf8").replaceAll("\r\n", "\n"), contents, "Existing freeze differs; preserve it");
+else writeFileSync(output, contents, { flag: "wx", mode: 0o600 });
 console.log("Frozen alternative configuration created. No evaluation tasks were started.");

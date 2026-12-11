@@ -20,6 +20,8 @@ coverage/
 # Keep verbose provider-validation logs local. Track compact evidence such as call traces and verdicts.
 /runs/model-validation-*/pi-events.jsonl
 /runs/model-validation-*/stderr.log
+/runs/.heldout-quota/
+/runs/heldout-launch.sh
 
 # Local authoring history and diagnostics are preserved on disk, not submitted.
 /interim/history/

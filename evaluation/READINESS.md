@@ -15,7 +15,7 @@
 ## Release gates
 
 1. Both models passed full live smoke and coding validation. [Four verdicts and freeze instructions](FLASH_LITE_LIGHTNING.md)
-2. Confirm the exact NVIDIA model RPM and daily quota and check both account dashboards for free-route eligibility and spend. Keep billed totals unknown where providers omit them.
-3. Freeze the pair, policy, engine and manifest using the four full live verdicts. Fix trusted scope, artifact and command controls and serial run order before opening held-out tasks. Reuse one quota mount and reserve enough capacity for all configurations.
+2. The operator confirmed both free routes and reported no known charges. The conditional freeze records NVIDIA model quotas and billed totals as unknown and enforces local safety ceilings. [Attestation](free-route-attestation.json)
+3. Use the shared seeded quota mount and the predeclared workspace scope across all arms. Launch Best first to reserve capacity on both providers. Full matrix completion depends on actual demand and quota availability. [Serial launch](PLAN.md#later-official-runs)
 
 No official task was executed during preparation. Interim files and [PREDICTIONS.md](../PREDICTIONS.md) were preserved.
