@@ -1,0 +1,11 @@
+version = "1.0"
+
+[agent]
+timeout_sec = 120
+
+[verifier]
+timeout_sec = 30
+
+[environment]
+allow_internet = false
+build_timeout_sec = 120

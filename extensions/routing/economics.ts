@@ -80,7 +80,7 @@ export function observedUsage(provider: string, raw: Record<string, unknown>, co
       total !== null && prompt !== null && total === prompt + candidates + toolUse ? candidates : null;
     // Additional prompt categories have no cache bucket mapping in this profile.
     if (toolUse > 0) return null;
-  } else if (provider === "openrouter") {
+  } else if (provider === "openrouter" || provider === "nvidia") {
     const details = raw.prompt_tokens_details as Record<string, unknown> | undefined;
     prompt = get("prompt_tokens");
     output = get("completion_tokens"); // Already includes reasoning.

@@ -1,0 +1,65 @@
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync } from "node:fs";
+import { quotaError, QuotaLedger, retryDelay } from "../extensions/routing/quota.ts";
+import { TrialBudget } from "../extensions/routing/trial.ts";
+
+const directory = mkdtempSync("/tmp/routed-quota-");
+const model = "gemini-3.1-flash-lite";
+const ledger = new QuotaLedger(directory);
+const native = new TrialBudget(Infinity, { minute: 40, day: 100 }, ledger);
+const now = Date.now();
+const reservation = native.reserve("google", 120_000, now, model);
+assert("id" in reservation);
+assert.equal(reservation.input, 145_024);
+
+const modulePath = new URL("../extensions/routing/quota.ts", import.meta.url).href;
+function nextHarborProcess(input, at = now, provider = "google") {
+  return JSON.parse(execFileSync(process.execPath, ["--input-type=module", "-e", `
+    import { QuotaLedger } from ${JSON.stringify(modulePath)};
+    const response = new QuotaLedger(${JSON.stringify(directory)}).reserve(${JSON.stringify(provider)},
+      ${input}, { minute: 15, day: 500, input: 200_000 }, ${at});
+    console.log(JSON.stringify(response));`], { encoding: "utf8" }));
+}
+assert.deepEqual(nextHarborProcess(60_000), { reason: "provider-minute-quota", waitMs: 60_000 });
+assert("id" in nextHarborProcess(0, now, "nvidia"));
+native.record({ sessionId: "child", requestId: 1, provider: "google", model, observed: { prompt: 100_000 },
+  billedUsd: null, referenceUsd: null }, reservation);
+assert("id" in nextHarborProcess(60_000));
+assert.equal(native.summary().calls, 1);
+assert.equal(native.summary("child").prompt.total, 100_000);
+native.beginTask();
+assert.equal(native.summary().calls, 0);
+assert.equal(nextHarborProcess(50_000).reason, "provider-minute-quota");
+assert("id" in nextHarborProcess(50_000, now + 60_000));
+
+assert.equal(retryDelay({ "Retry-After": "44" }, now), 44_000);
+assert.deepEqual(quotaError("GenerateContentInputTokensPerModelPerMinute-FreeTier. Please retry in 44.296903182s.", 44_000),
+  { kind: "minute", delay: 44_297 });
+assert.deepEqual(quotaError('GenerateContentRequestsPerDayPerProject. "retryDelay": "3s"', null),
+  { kind: "daily", delay: 3000 });
+assert.deepEqual(quotaError("RESOURCE_EXHAUSTED", null), { kind: "unknown", delay: null });
+const throttle = new QuotaLedger();
+const limits = { minute: 15, day: 500, input: 200_000 };
+const flashLimits = new TrialBudget();
+for (let i = 0; i < 500; i++) {
+  const at = now + Math.floor(i / 15) * 60_000;
+  assert("id" in flashLimits.reserve("google", 1, at, model));
+  if (i === 14) assert.equal(flashLimits.reserve("google", 1, at, model).reason, "provider-minute-quota");
+}
+assert.equal(flashLimits.reserve("google", 1, now + 34 * 60_000, model).reason, "provider-daily-quota");
+throttle.throttle("google", "minute", 44_297, now);
+assert.deepEqual(throttle.reserve("google", 1, limits, now + 1000), { reason: "provider-minute-quota", waitMs: 43_297 });
+throttle.throttle("google", "daily", null, now);
+assert.equal(throttle.reserve("google", 1, limits, now + 60_000).reason, "provider-daily-quota");
+assert("id" in throttle.reserve("google", 1, limits, now + 86_400_000));
+
+const brief = new QuotaLedger();
+brief.throttle("google", "minute", 1000, Date.now() - 975);
+const waiting = new TrialBudget(Infinity, undefined, brief, true);
+let notices = 0;
+assert("id" in await waiting.acquire("google", 100, model, () => notices++, () => true));
+assert.equal(notices, 1);
+brief.throttle("google", "minute", 61_000, Date.now());
+assert.equal((await waiting.acquire("google", 100, model, () => assert.fail(), () => true)).reason, "provider-minute-quota");
+console.log("PASS Shared quota across child/parent and separate processes, reconciliation, day/minute cooldowns and bounded pacing");

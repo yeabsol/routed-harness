@@ -20,6 +20,8 @@ The rule-based engine recommends tier 2/high for a failed test or the command th
 
 The economics comparison runs after the policy resolves mandatory rules and before changing the model or effort. A more expensive discretionary change can be deferred when the current route still qualifies and both estimates use priced write assumptions. Unknown rates or volumes yield conditional estimates. Evidence is recorded in Pi session entries of type `routing-economics`. See [Phase 6 design and limits](PHASE6_DESIGN.md).
 
+`/route` shows the latest policy decision and the available task accounting. `/route-off` pins the current pool's high tier for the next task and disables child delegation. Allowlist, security floor, tool scope, free-route and quota checks remain active. The task receipt reports model mix, known and missing usage, cache hit rate where measurable and an estimated pinned-A reference cost based on the observed token volume under a cold-input assumption.
+
 ## Model pool and trusted launch settings
 
 - Tier 1 is OpenRouter's `nvidia/nemotron-3-ultra-550b-a55b:free`. Tier 2 is Google's `gemini-4-hydrogen`. Both passed native smoke and coding validation. Supply the confirmed free-project key and attest the corresponding exact model through the trusted launcher. The two efforts supported by this policy are `medium` and `high`. A trusted maintainer can update the pool in the versioned JSON or point `ROUTED_POLICY_FILE` to an operator-owned policy file outside the workspace. [Billing attestation](runs/model-validation-billing-attestation.md).

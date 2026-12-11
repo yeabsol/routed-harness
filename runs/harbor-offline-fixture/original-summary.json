@@ -1,0 +1,33 @@
+{
+  "source": "/tmp/routed-harbor-offline-fixture/2026-12-11__21-26-47",
+  "synthetic": true,
+  "harborVersion": "0.28.0",
+  "launch": {
+    "type": "routed_agent_loaded",
+    "mode": "Best",
+    "sessionId": "01a2665c-ff95-7284-aa6e-8ee8b1b6d988",
+    "piVersion": "1.8.0"
+  },
+  "eventCounts": {
+    "policy_decision": 3,
+    "comparison": 1,
+    "request": 3,
+    "usage": 3,
+    "subtask_start": 1,
+    "subtask_end": 1,
+    "trial_usage": 1,
+    "agent_outcome": 1
+  },
+  "harborResult": {
+    "id": "0e69158a-85cb-42c3-94f1-388acb67db6f",
+    "trial_name": "harbor-fixture__Wm9bisV",
+    "task_name": "harbor-fixture",
+    "reward_valid": true,
+    "verifier_result": {
+      "rewards": {
+        "reward": 1.0
+      }
+    },
+    "exception_info": null
+  }
+}

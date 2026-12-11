@@ -1,0 +1,109 @@
+import { createHash } from "node:crypto";
+import { constants, accessSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const [mode, instructionPath, sessionDir] = process.argv.slice(2);
+if (!["A", "B", "Best"].includes(mode) || !instructionPath || !sessionDir) throw new Error("Expected mode, instruction and session directory");
+if (process.env.ROUTED_EVAL_ARMED !== "yes" && process.env.ROUTED_EVAL_FIXTURE !== "yes")
+  throw new Error("Evaluation launch is not authorized");
+const pi = realpathSync(process.env.ROUTED_PI_PACKAGE ??
+  "/usr/local/lib/node_modules/@earendil-works/pi-coding-agent");
+if (JSON.parse(readFileSync(resolve(pi, "package.json"), "utf8")).version !== "1.8.0")
+  throw new Error("Expected Pi 1.8.0");
+const sdk = await import(pathToFileURL(resolve(pi, "dist/index.js")));
+const cwd = realpathSync(process.cwd());
+const workspace = mkdtempSync(resolve(tmpdir(), "routed-evaluation-"));
+const preset = { A: { model: "google/gemini-4-hydrogen", effort: "high" },
+  B: { model: "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free", effort: "high" } };
+let session;
+try {
+  process.env.PI_OFFLINE = "1";
+  process.env.ROUTED_SCOPE_ROOT = cwd;
+  delete process.env.ROUTED_POLICY_FILE;
+  let frozenPolicy;
+  const quotaDir = "/tmp/routed-eval-quota";
+  const quotaMounted = readFileSync("/proc/self/mountinfo", "utf8").split("\n")
+    .some((line) => line.split(" ")[4] === quotaDir);
+  if (process.env.ROUTED_EVAL_FIXTURE === "yes" && quotaMounted) process.env.ROUTED_QUOTA_DIR = quotaDir;
+  if (process.env.ROUTED_EVAL_FIXTURE !== "yes") {
+    if (process.env.ROUTED_QUOTA_DIR !== quotaDir || !quotaMounted) throw new Error("Expected the shared quota bind mount");
+    accessSync(quotaDir, constants.W_OK | constants.X_OK);
+    const freeze = JSON.parse(readFileSync(process.env.ROUTED_EVAL_FROZEN_FILE, "utf8"));
+    const canonical = readFileSync(new URL("../HELDOUT.md", import.meta.url), "utf8").replaceAll("\r\n", "\n");
+    if (freeze.version !== 1 || freeze.pair !== "alternative" || !freeze.billingConfirmed ||
+        freeze.heldoutSha256 !== createHash("sha256").update(canonical).digest("hex") ||
+        freeze.verdicts?.length !== 4 || !["rules", "weighted"].includes(freeze.engine))
+      throw new Error("Expected the validated frozen alternative pair");
+    frozenPolicy = freeze.policy;
+    for (const [provider, id, tier] of [["nvidia", "moonshotai/kimi-k3.1-pro", 2], ["google", "gemini-3.1-flash-lite", 1]]) {
+      if (frozenPolicy.models.length !== 2 || !frozenPolicy.models.some((model) => model.provider === provider &&
+          model.id === id && model.tier === tier && model.availability === "validated" && model.route === "free"))
+        throw new Error("Unexpected frozen model pool");
+    }
+    process.env.ROUTED_ENGINE = freeze.engine;
+    process.env.ROUTED_NVIDIA_RPM = String(freeze.nvidia.rpm);
+    process.env.ROUTED_NVIDIA_RPD = String(freeze.nvidia.rpd);
+    preset.A = { model: "nvidia/moonshotai/kimi-k3.1-pro", effort: "low" };
+    preset.B = { model: "google/gemini-3.1-flash-lite", effort: "high" };
+  }
+  if (mode !== "Best") {
+    const policy = frozenPolicy ?? JSON.parse(readFileSync(new URL("../policy/routing.v1.json", import.meta.url), "utf8"));
+    const selected = policy.models.find((model) => `${model.provider}/${model.id}` === preset[mode].model);
+    if (!selected?.efforts.includes(preset[mode].effort)) throw new Error("Pinned provider effort is unavailable");
+    writeFileSync(resolve(workspace, "policy.json"), JSON.stringify({ ...policy,
+      models: [{ ...selected, efforts: [preset[mode].effort] }] }), { mode: 0o600 });
+    process.env.ROUTED_POLICY_FILE = resolve(workspace, "policy.json");
+    delete process.env.ROUTED_SUBTASK_ARTIFACTS_FILE;
+  } else if (frozenPolicy) {
+    writeFileSync(resolve(workspace, "policy.json"), JSON.stringify(frozenPolicy), { mode: 0o600 });
+    process.env.ROUTED_POLICY_FILE = resolve(workspace, "policy.json");
+  }
+  const agentDir = resolve(workspace, "agent");
+  mkdirSync(agentDir);
+  const settingsManager = sdk.SettingsManager.inMemory({ retry: { enabled: false }, provider: { maxRetries: 0 },
+    cacheWarming: "off", compaction: { enabled: false } });
+  const loader = new sdk.DefaultResourceLoader({ cwd, agentDir, settingsManager,
+    noExtensions: true, noSkills: true, noContextFiles: true, noPromptTemplates: true,
+    noThemes: true, disabledBuiltinExtensions: ["mcp"],
+    additionalExtensionPaths: [fileURLToPath(new URL("../extensions/routing/session.ts", import.meta.url))] });
+  await loader.reload();
+  mkdirSync(sessionDir, { recursive: true });
+  ({ session } = await sdk.createAgentSession({ cwd, agentDir, settingsManager, resourceLoader: loader,
+    sessionManager: sdk.SessionManager.create(cwd, resolve(sessionDir)) }));
+  const errors = [];
+  await session.bindExtensions({ mode: "print", onError: (event) => errors.push(event.error) });
+  for (const event of ["before_agent_start", "before_provider_request", "session_before_compact"])
+    if (!session.extensionRunner.hasHandlers(event)) throw new Error("Routing guard failed to load");
+  const id = session.sessionManager.getSessionId();
+  console.log(JSON.stringify({ type: "routed_agent_loaded", mode, sessionId: id, piVersion: "1.8.0" }));
+  let promptFailed = false;
+  try {
+    await session.prompt(readFileSync(instructionPath, "utf8"));
+    await session.waitForIdle();
+  } catch (error) {
+    promptFailed = true;
+    if (error instanceof Error && /^Routing blocked: [a-z0-9-]+$/.test(error.message)) errors.push(error.message);
+  }
+  const evidence = session.sessionManager.getEntries().filter((entry) => entry.customType === "routing-economics");
+  const summary = evidence.map((entry) => entry.data).findLast((entry) => entry.type === "trial_usage");
+  const last = session.agent.state.messages.findLast((message) => message.role === "assistant");
+  const completed = !promptFailed && !errors.length && last?.stopReason === "stop";
+  writeFileSync(resolve(dirname(sessionDir), `routing-${id}.jsonl`),
+    evidence.map((entry) => JSON.stringify({ ...entry.data,
+      ...(entry.data.type === "subtask_start" ? { childSessionId: entry.data.sessionId } : {}),
+      sessionId: id, mode, timestamp: entry.timestamp }))
+      .concat(JSON.stringify({ type: "agent_outcome", sessionId: id, mode, completed, verifierOutcome: null })).join("\n") + "\n",
+    { mode: 0o600 });
+  console.log(JSON.stringify({ type: "routed_agent_done", mode, sessionId: id, completed, usage: summary?.usage ?? null,
+    policyErrors: errors.filter((error) => /^Routing blocked: [a-z0-9-]+$/.test(error)) }));
+  if (!completed) process.exitCode = 1;
+} catch (error) {
+  console.error(error instanceof Error && /^Routing blocked: [a-z0-9-]+$/.test(error.message) ?
+    error.message : "Routed evaluation failed before completion");
+  process.exitCode = 1;
+} finally {
+  session?.dispose();
+  rmSync(workspace, { recursive: true, force: true });
+}

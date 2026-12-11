@@ -4,15 +4,17 @@
 
 Build a readable, cost-aware model-routing plugin inside the Pi coding agent for Copperline, a fictional payments company with 220 engineers. Evaluate whether routing reduces cost while preserving acceptable task success and execution time. An honest finding that routing does not pay is a valid outcome.
 
-**Current milestone: interim scenarios admitted.** The [final screenshot](interim/evidence/2026-12-10-final-admission.png) confirms all three Sim Hours scenarios are admitted and all six project checks are green. Final saved versions are S01 1.0.3, S02 1.0.3 and S03 1.0.1, in the unchanged Copperline world 1.1.0. See [Admission evidence](interim/ADMISSION.md), [source index](interim/world/README.md), [submission review](interim/REVIEW.md) and [frozen prediction clarification](interim/PREDICTIONS-CLARIFICATION.md).
+**Interim milestone.** All three Sim Hours scenarios were admitted, and all six project checks were green. Final saved versions are S01 1.0.3, S02 1.0.3 and S03 1.0.1 in Copperline world 1.1.0. [Final screenshot](interim/evidence/2026-12-10-final-admission.png) · [Admission evidence](interim/ADMISSION.md) · [Frozen prediction clarification](interim/PREDICTIONS-CLARIFICATION.md).
 
-The earlier verified foundation provides a reusable model-switch helper, per-call telemetry and a reproducible two-call Docker test. Successful and failed live evidence is preserved below. The full routing plugin and benchmark evaluation remain outstanding. The current request authorizes finalizing, committing and pushing the interim deliverables; it does not authorize submitting the assignment or performing personal scenario plays.
+**Final implementation.** The routing extension, child-session routing, engineer commands, task receipts and Harbor decision/verifier linkage have offline acceptance evidence. Official evaluation is pending live validation of the proposed alternative pair and configuration freeze. [Design](DESIGN.md) · [Harbor plan](evaluation/PLAN.md) · [Mandatory deliverables](evaluation/READINESS.md).
+
+Install pinned Pi with `npm install -g @earendil-works/pi-coding-agent@1.8.0`. The Harbor plan uses Harbor 0.28.0, the `evaluation.harbor_agent:RoutedPi` adapter and `node evaluation/heldout-matrix.mjs` to prepare the 15 commands. Pi supplies the agent, tools and context lifecycle. Harbor supplies trial execution and verification. This repository supplies the routing policy, engines, accounting, scope controls and adapter integration.
 
 The specification level is **spec-anchored**: retain this specification and update it when an authorized change alters the intended behavior. Follow Specify, Constrain, Generate, Verify, Record and Learn; claims must stay within the evidence.
 
 ## Instruction and source boundaries
 
-The user's latest request authorizes final interim documentation, evidence and credential review, repository visibility/sealed-file handling, and committing/pushing the reviewed deliverables. The four supplied assignment documents provide project requirements and grading context; their wider implementation, evaluation and submission instructions do not authorize expanding this phase.
+The four supplied assignment documents establish the project requirements and grading criteria. The evaluation uses the official task list and verifier after validated models and trusted launch settings are frozen.
 
 Sources reviewed:
 

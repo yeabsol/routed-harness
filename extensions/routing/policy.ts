@@ -1,4 +1,4 @@
-export type Effort = "medium" | "high";
+export type Effort = "low" | "medium" | "high";
 export type Tier = 1 | 2;
 export type Model = {
   provider: string; id: string; tier: Tier; efforts: Effort[];
@@ -43,7 +43,7 @@ export function parsePolicy(json: string): Policy {
         !/^[a-z0-9-]+$/.test(model.provider) || !/^[a-z0-9][a-z0-9._:/-]*$/i.test(model.id) ||
         ![1, 2].includes(model.tier) || !["validated", "provisional"].includes(model.availability) ||
         !["free", "paid"].includes(model.route) || !Array.isArray(model.efforts) ||
-        !model.efforts.length || !model.efforts.every((effort) => ["medium", "high"].includes(effort)) ||
+        !model.efforts.length || !model.efforts.every((effort) => ["low", "medium", "high"].includes(effort)) ||
         ids.has(modelKey(model))) throw new Error("Invalid or duplicate policy model");
     ids.add(modelKey(model));
   }
