@@ -11,6 +11,8 @@ This branch is based on submission commit `8a0e4dafb1c71b38c0c240e61ffd7df97dfba
 
 The corrected Harbor adapter opt-in is `evaluation_mode=Best` with `corrected_best=true`. A and B remain outside the corrected protocol. The adapter verifies and logs the installed patch before starting Pi. Corrected Best rejects a command catalog. [Harbor integration](harbor_agent.py)
 
+[Phase 12B review, experimental policy and launch gates](PHASE12B_REVIEW.md)
+
 ## Verification gate
 
 Run `ROUTED_REQUIRE_VALIDATION_EVIDENCE=yes bash tests/run-routing-acceptance.sh` from the correction worktree in WSL. The Docker suite uses the existing image with networking disabled, read-only source mounts and a disposable copy of installed Pi for the patch. A second check, `bash tests/run-evaluation-fixture.sh`, runs the unrelated original A/B/Best fixture. Neither command uses live provider credentials or the official ledger.

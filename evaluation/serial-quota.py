@@ -51,8 +51,8 @@ def seed(path, now):
         json.dump(dict(version=1, requests=sorted(requests, key=lambda row: row["at"]), blocks={}), stream)
 
 
-def check(path, freeze, now):
-    for trace in Path("runs/heldout").glob("*/*/agent/pi/routing-*.jsonl"):
+def check(path, freeze, now, jobs=(Path("runs/heldout"),), required=None):
+    for trace in (trace for root in jobs for trace in root.glob("*/*/agent/pi/routing-*.jsonl")):
         for line in trace.read_text(encoding="utf-8").splitlines():
             row = json.loads(line)
             if row.get("type") == "trial_usage":
@@ -63,7 +63,7 @@ def check(path, freeze, now):
                 raise SystemExit(f"Stopped before the next trial: provider-reported charge in {trace}.")
     state = json.loads(path.read_text(encoding="utf-8"))
     for provider, block in state["blocks"].items():
-        if block["until"] > now:
+        if block["until"] > now and (required is None or provider in required):
             until = dt.datetime.fromtimestamp(block["until"] / 1000, tz=dt.timezone.utc).isoformat()
             raise SystemExit(f"Stopped before the next trial: {provider} provider throttle ({block['kind']}) until {until}.")
     roll = freeze["operatorAttestation"]["google"]["dailyResetUtcHour"] * HOUR_MS
@@ -74,8 +74,9 @@ def check(path, freeze, now):
         count = sum(row["provider"] == provider and row["at"] >= start for row in state["requests"])
         label = "confirmed daily window" if provider == "google" else "local rolling ceiling"
         print(f"{provider}: {count}/{limit} tracked calls ({label})", flush=True)
-        if count >= limit:
-            raise SystemExit(f"Stopped before the next trial: {provider} day allowance exhausted.")
+        needed = 1 if required is None else required.get(provider, 0)
+        if needed and limit - count < needed:
+            raise SystemExit(f"Stopped before the next trial: {provider} needs {needed} daily reservations; {limit - count} available.")
 
 
 if __name__ == "__main__":
