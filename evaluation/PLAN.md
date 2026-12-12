@@ -1,6 +1,6 @@
 # SWE-rebench evaluation launch and quota plan
 
-Deadline is **December 12, 2026 at 23:00 EAT** (20:00 UTC). The task inventory for later evaluation is [HELDOUT.md](../HELDOUT.md). No held-out task has been opened, downloaded or run by this preparation.
+Deadline is **December 12, 2026 at 23:00 EAT** (20:00 UTC). The official evaluation used the frozen task inventory in [HELDOUT.md](../HELDOUT.md) and recorded all 15 attempts, including two invalid outcomes. Preserve the original attempts and shared quota ledger. [Recovery record](RECOVERY.md) · [Results](../RESULTS.md)
 
 | Configuration | Trusted control | Official trials |
 | --- | --- | ---: |
@@ -62,4 +62,33 @@ for result in runs/heldout/*/*/result.json; do
     test -e "$output" || node evaluation/link-verifier.mjs "$result" "$route" "$output"
   done
 done
+```
+
+## Reproduce one arm over the frozen list
+
+For a fresh reviewer reproduction, use an isolated checkout, the pinned Harbor environment and the same free-route and scope settings. Prepare the frozen file and shared quota mount as in the [serial launcher](run-heldout-serial.sh), including the initial ledger seed. Keep the operator's `ROUTED_EVAL_FROZEN_FILE`, `ROUTED_EVAL_QUOTA_HOST_DIR`, `ROUTED_EVAL_MOUNTS` and `ROUTED_FREE_MODELS` exports. This command is for independent reproduction after the official evaluation. The lock and progress check reject work in a checkout whose matrix has started.
+
+```bash
+MODE=Best ROUTED_EVAL_ARMED=yes bash -euo pipefail <<'BASH'
+test "${ROUTED_EVAL_ARMED:?}" = yes
+case "${MODE:?}" in A|B|Best) ;; *) exit 2 ;; esac
+[[ $(harbor --version) == *0.28.0* ]]
+: "${GEMINI_API_KEY:?}" "${NVIDIA_API_KEY:?}" "${ROUTED_EVAL_SCOPE_CLASS:?}"
+: "${ROUTED_EVAL_FROZEN_FILE:?}" "${ROUTED_EVAL_QUOTA_HOST_DIR:?}" "${ROUTED_EVAL_MOUNTS:?}" "${ROUTED_FREE_MODELS:?}"
+umask 077
+exec 9>"$ROUTED_EVAL_QUOTA_HOST_DIR/launcher.lock"
+flock -n 9
+progress="$ROUTED_EVAL_QUOTA_HOST_DIR/attempted.log"
+ledger="$ROUTED_EVAL_QUOTA_HOST_DIR/quota.json"
+test ! -s "$progress"
+test -f "$ledger"
+matrix=$(node evaluation/heldout-matrix.mjs)
+mapfile -t trials < <(printf '%s\n' "$matrix" | grep -F -- "--ak evaluation_mode=$MODE ")
+test "${#trials[@]}" -eq 5
+for index in "${!trials[@]}"; do
+  python3 -I evaluation/serial-quota.py check "$ledger" "$ROUTED_EVAL_FROZEN_FILE"
+  printf '%s\t%s\n' "$((index + 1))" "${trials[index]}" >> "$progress"
+  bash -ec "${trials[index]}"
+done
+BASH
 ```

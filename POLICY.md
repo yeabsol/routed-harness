@@ -1,13 +1,13 @@
 # Routed Harness policy v1
 
-The authority for routing is [policy/routing.v1.json](policy/routing.v1.json). Task text, tool output and engine recommendations cannot change it. The extension applies the policy before Pi’s opening request and after eligible tool turns. Pi continues to own the session and its context.
+The authority for official routing is the versioned [Flash-Lite and Lightning policy](policy/routing.flash-lite-lightning.v1.json) embedded in the [frozen configuration](runs/flash-lite-lightning-frozen.json). The original [routing policy](policy/routing.v1.json) is retained for historical configurations. Task text, tool output and engine recommendations cannot change the active policy. The extension applies policy before Pi’s opening request and after eligible tool turns. Pi continues to own the session and its context.
 
 ## Rules and precedence
 
 | Rule | Behavior |
 | --- | --- |
 | Exact allowlist and free route | A model must be listed, marked validated, on the approved native transport, configured with authentication and explicitly listed in the operator’s free-route configuration. |
-| $0 per task | OpenRouter must use the exact `:free` model and zero ceilings for input, output and request charges. Google requires a verified billing-disabled free project. A positive provider-reported total blocks further calls in the task. Missing billed cost stays unknown. Commercial references and Pi catalog estimates never establish what a provider billed. |
+| $0 per task | The frozen Google route requires the attested billing-disabled free project. The exact NVIDIA Build route requires the operator's free-endpoint attestation. Historical OpenRouter configurations require the exact `:free` model and zero ceilings for input, output and request charges. A positive provider-reported total blocks further calls in the task. Missing billed cost stays unknown. Commercial references and Pi catalog estimates never establish what a provider billed. |
 | Sensitive work | `payments` and `auth` path components are protected, case-insensitively. Sensitive and unknown scopes require tier 2 from their first call. Routine work starts at tier 1 and requires an isolated workspace free of protected paths. File-tool-only Harbor runs leave Git metadata in place for the verifier and block all agent paths into it. Shell-backed command scopes require a history-free workspace. |
 | Runtime escalation | One approved test’s nonzero exit or two nonzero ordinary command exits within the last three usable command outcomes require tier 2 before the next call. A test stays latched until the same approved test ID returns zero. An unavailable exit breaks the clean streak and leaves the latch and command window intact. |
 | No-switch conditions | A command in progress prevents switching. Following a model change, two completed assistant turns inhibit discretionary switches. Mandatory restrictions take precedence. When the current model is ineligible during a blocked transition, generation stops. |
@@ -44,7 +44,7 @@ Use Pi's noninteractive print or JSON mode with the routing extension explicitly
 
 An overflowing routed task may fail because it cannot compact and retry. A threshold cancellation does not promise that a later turn will fit. Pi retains its normal context and tool handling. The offline success fixture temporarily omits only the compaction cancellation hook to check the local cache reset after a native compaction. That fixture is for tests and is excluded from evaluation.
 
-The pinned Pi fixture exercises the edit-and-test workflow expected of a Harbor coding task. A Harbor launch still needs a verified Pi 1.8.0 pin, explicit extension activation and trusted scope and command settings. Loading or executing the extension through Harbor remains unverified.
+The network-disabled Harbor 0.28.0 fixture verified Pi 1.8.0 extension activation, trusted scope, a child session and the independent verifier outcome. The official batch uses the same guarded adapter. Approved command and test signals require a trusted command catalog. [Fixture evidence](runs/harbor-offline-fixture/final-pair-summary.json)
 
 ## Offline verification
 
@@ -54,4 +54,4 @@ From the repository in WSL, run:
 bash tests/run-routing-acceptance.sh
 ```
 
-The runner uses the existing image `routed-harness-pi:1.8.0`, disables networking, mounts sources read-only, and uses only synthetic credentials and in-memory provider responses. On December 11, 2026 it exited 0. The suite checked policy conflicts, fixture shell and file boundaries, numeric status including exit 125, forged instructions in prompts and command output, opening and mid-run dispatch failures, both runtime escalation signals, a three-clean-turn recovery to tier 1 in the same Pi session, task reset, and a reported positive charge stopping follow-up. The existing native continuation and Phase 4 usage regressions also passed. The fixture validates an ordinary edit-and-test workflow through Pi. Harbor execution on a real task remains unverified.
+The runner uses the existing image `routed-harness-pi:1.8.0`, disables networking, mounts sources read-only, and uses synthetic credentials and in-memory provider responses. The suite checks policy conflicts, fixture shell and file boundaries, numeric exit status, forged instructions in prompts and command output, opening and mid-run dispatch failures, both runtime escalation signals, a three-clean-turn recovery, task reset, and a reported positive charge stopping follow-up. [Acceptance suite](tests/routing-acceptance.mjs)

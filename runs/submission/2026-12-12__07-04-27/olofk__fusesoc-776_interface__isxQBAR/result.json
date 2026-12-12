@@ -1,0 +1,50 @@
+{
+  "source": "Harbor 0.28.0 trial result, sanitized",
+  "sourceSha256": "1ebe778e36734e6683879fb798c513dfb3470cab4d88833cdc06edd79fb621c0",
+  "id": "5a8242be-72b8-485e-bd67-d4763fdf8904",
+  "task_name": "swe-rebench/olofk__fusesoc-776_interface",
+  "trial_name": "olofk__fusesoc-776_interface__isxQBAR",
+  "task_checksum": "62fd9c4efc2c3c01c38d0979f9adb8bede0d9e3dc71062e894c2938b39ad8833",
+  "config": {
+    "agent": {
+      "kwargs": {
+        "evaluation_mode": "B"
+      }
+    }
+  },
+  "started_at": "2026-12-12T04:04:30.692208Z",
+  "finished_at": "2026-12-12T04:11:44.958526Z",
+  "environment_setup": {
+    "started_at": "2026-12-12T04:04:30.758555Z",
+    "finished_at": "2026-12-12T04:04:41.479481Z"
+  },
+  "agent_setup": {
+    "started_at": "2026-12-12T04:04:41.479714Z",
+    "finished_at": "2026-12-12T04:07:53.023020Z"
+  },
+  "agent_execution": {
+    "started_at": "2026-12-12T04:07:53.024961Z",
+    "finished_at": "2026-12-12T04:11:30.588788Z"
+  },
+  "verifier": {
+    "started_at": "2026-12-12T04:11:32.445150Z",
+    "finished_at": "2026-12-12T04:11:38.075245Z"
+  },
+  "reward_valid": true,
+  "verifier_result": {
+    "rewards": {
+      "reward": 0
+    }
+  },
+  "exception_info": {
+    "exception_type": "NonZeroAgentExitCodeError"
+  },
+  "verifier_test_counts": {
+    "fail_to_pass": {
+      "FAILED": 1
+    },
+    "pass_to_pass": {
+      "FAILED": 14
+    }
+  }
+}

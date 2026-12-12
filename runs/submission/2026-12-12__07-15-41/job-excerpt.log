@@ -1,0 +1,3 @@
+Sanitized exact lines from Harbor job.log
+Original SHA-256 ca207da92a97a13d64f380b9058881148149ff76f2410016945f1a8a3835bdc1
+Run-specific allowlist host(s) ['generativelanguage.googleapis.com'] are ignored because the effective network policy is public.

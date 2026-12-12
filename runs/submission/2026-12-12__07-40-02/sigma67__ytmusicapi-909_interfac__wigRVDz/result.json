@@ -1,0 +1,48 @@
+{
+  "source": "Harbor 0.28.0 trial result, sanitized",
+  "sourceSha256": "bb77972c5fcb499edadad478334deed7e4f1f032d2e06e4248aee6e51f323f83",
+  "id": "fe8acf52-aafb-4db9-9622-6321797e763c",
+  "task_name": "swe-rebench/sigma67__ytmusicapi-909_interface",
+  "trial_name": "sigma67__ytmusicapi-909_interfac__wigRVDz",
+  "task_checksum": "30375d64af3679e013b1a8aa5e2862d695bb9db11168fa223ba85e745ee5c5ae",
+  "config": {
+    "agent": {
+      "kwargs": {
+        "evaluation_mode": "A"
+      }
+    }
+  },
+  "started_at": "2026-12-12T04:40:04.280537Z",
+  "finished_at": "2026-12-12T04:44:27.072663Z",
+  "environment_setup": {
+    "started_at": "2026-12-12T04:40:04.329299Z",
+    "finished_at": "2026-12-12T04:40:14.778765Z"
+  },
+  "agent_setup": {
+    "started_at": "2026-12-12T04:40:14.778861Z",
+    "finished_at": "2026-12-12T04:44:00.949653Z"
+  },
+  "agent_execution": {
+    "started_at": "2026-12-12T04:44:00.950695Z",
+    "finished_at": "2026-12-12T04:44:13.031628Z"
+  },
+  "verifier": {
+    "started_at": "2026-12-12T04:44:14.692711Z",
+    "finished_at": "2026-12-12T04:44:19.545564Z"
+  },
+  "reward_valid": true,
+  "verifier_result": {
+    "rewards": {
+      "reward": 0
+    }
+  },
+  "exception_info": {
+    "exception_type": "NonZeroAgentExitCodeError"
+  },
+  "verifier_test_counts": {
+    "fail_to_pass": {
+      "NOT_FOUND": 25
+    },
+    "pass_to_pass": {}
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "source": "Harbor 0.28.0 trial result, sanitized",
+  "sourceSha256": "bc630aa5c011482e3b490166fc31a62fcd37211cadd611cabe4e18a9f466e0b0",
+  "id": "55d7a1de-1e04-48d0-8d8a-e0d4d55f46d5",
+  "task_name": "swe-rebench/pyinfra-dev__pyinfra-1679_interface",
+  "trial_name": "pyinfra-dev__pyinfra-1679_interf__DxZ8f2W",
+  "task_checksum": "2a4a48d37133860ecbd3d6c907d526b0f308b73a72bfee561407ba170ecf6241",
+  "config": {
+    "agent": {
+      "kwargs": {
+        "evaluation_mode": "A"
+      }
+    }
+  },
+  "started_at": "2026-12-12T04:22:45.897010Z",
+  "finished_at": "2026-12-12T04:27:49.357304Z",
+  "environment_setup": {
+    "started_at": "2026-12-12T04:22:46.018820Z",
+    "finished_at": "2026-12-12T04:22:56.148243Z"
+  },
+  "agent_setup": {
+    "started_at": "2026-12-12T04:22:56.148450Z",
+    "finished_at": "2026-12-12T04:26:49.232146Z"
+  },
+  "agent_execution": {
+    "started_at": "2026-12-12T04:26:49.234743Z",
+    "finished_at": "2026-12-12T04:27:35.174439Z"
+  },
+  "verifier": {
+    "started_at": "2026-12-12T04:27:37.141299Z",
+    "finished_at": "2026-12-12T04:27:41.522156Z"
+  },
+  "reward_valid": true,
+  "verifier_result": {
+    "rewards": {
+      "reward": 0
+    }
+  },
+  "exception_info": null,
+  "verifier_test_counts": {
+    "fail_to_pass": {
+      "FAILED": 3
+    },
+    "pass_to_pass": {
+      "PASSED": 10
+    }
+  }
+}

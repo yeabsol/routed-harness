@@ -1,0 +1,49 @@
+{
+  "source": "Harbor 0.28.0 trial result, sanitized",
+  "sourceSha256": "5149c1e435bf95bcf57dbf6a0bb4150db329bb5f8742cd9cec80e7c109f5a073",
+  "id": "597afeab-6a31-4bb8-8c7d-6af8f8231218",
+  "task_name": "swe-rebench/nesquena__hermes-webui-330_interface",
+  "trial_name": "nesquena__hermes-webui-330_inter__diy3erg",
+  "task_checksum": "dcfc40e1088b04ac60781a040226322d983ce08a1877172c9a1f602b512998c5",
+  "config": {
+    "agent": {
+      "kwargs": {
+        "evaluation_mode": "A"
+      }
+    }
+  },
+  "started_at": "2026-12-12T04:15:43.767679Z",
+  "finished_at": "2026-12-12T04:22:26.246462Z",
+  "environment_setup": {
+    "started_at": "2026-12-12T04:15:43.825737Z",
+    "finished_at": "2026-12-12T04:15:54.443807Z"
+  },
+  "agent_setup": {
+    "started_at": "2026-12-12T04:15:54.444072Z",
+    "finished_at": "2026-12-12T04:19:32.977491Z"
+  },
+  "agent_execution": {
+    "started_at": "2026-12-12T04:19:32.978832Z",
+    "finished_at": "2026-12-12T04:22:11.133252Z"
+  },
+  "verifier": {
+    "started_at": "2026-12-12T04:22:13.195481Z",
+    "finished_at": "2026-12-12T04:22:19.113266Z"
+  },
+  "reward_valid": true,
+  "verifier_result": {
+    "rewards": {
+      "reward": 0
+    }
+  },
+  "exception_info": null,
+  "verifier_test_counts": {
+    "fail_to_pass": {
+      "FAILED": 3,
+      "PASSED": 1
+    },
+    "pass_to_pass": {
+      "PASSED": 4
+    }
+  }
+}

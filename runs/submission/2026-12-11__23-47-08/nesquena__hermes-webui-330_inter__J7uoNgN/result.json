@@ -1,0 +1,30 @@
+{
+  "source": "Harbor 0.28.0 trial result, sanitized",
+  "sourceSha256": "314e973057a426ed1472f87cbcf77275be559e4d37cbe3a925ccdae9273fafca",
+  "id": "9bf879aa-08dd-47ad-bb6c-77fee212a0c5",
+  "task_name": "swe-rebench/nesquena__hermes-webui-330_interface",
+  "trial_name": "nesquena__hermes-webui-330_inter__J7uoNgN",
+  "task_checksum": "dcfc40e1088b04ac60781a040226322d983ce08a1877172c9a1f602b512998c5",
+  "config": {
+    "agent": {
+      "kwargs": {
+        "evaluation_mode": "Best"
+      }
+    }
+  },
+  "started_at": "2026-12-11T20:47:19.406299Z",
+  "finished_at": "2026-12-11T21:17:27.710251Z",
+  "environment_setup": {
+    "started_at": "2026-12-11T20:47:19.537316Z",
+    "finished_at": "2026-12-11T21:17:19.631381Z"
+  },
+  "agent_setup": null,
+  "agent_execution": null,
+  "verifier": null,
+  "reward_valid": false,
+  "verifier_result": null,
+  "exception_info": {
+    "exception_type": "EnvironmentStartTimeoutError"
+  },
+  "verifier_test_counts": {}
+}

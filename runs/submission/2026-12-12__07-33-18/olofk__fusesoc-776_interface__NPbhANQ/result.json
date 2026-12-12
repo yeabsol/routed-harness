@@ -1,0 +1,48 @@
+{
+  "source": "Harbor 0.28.0 trial result, sanitized",
+  "sourceSha256": "b2daba7a6b71cb35243e112dbd497fcfe4ef6b7a35b4004d4d7438a7fbd4391f",
+  "id": "cec164bf-eaf6-4056-b6e3-6f1522e8aece",
+  "task_name": "swe-rebench/olofk__fusesoc-776_interface",
+  "trial_name": "olofk__fusesoc-776_interface__NPbhANQ",
+  "task_checksum": "62fd9c4efc2c3c01c38d0979f9adb8bede0d9e3dc71062e894c2938b39ad8833",
+  "config": {
+    "agent": {
+      "kwargs": {
+        "evaluation_mode": "A"
+      }
+    }
+  },
+  "started_at": "2026-12-12T04:33:21.969664Z",
+  "finished_at": "2026-12-12T04:39:36.759461Z",
+  "environment_setup": {
+    "started_at": "2026-12-12T04:33:22.048163Z",
+    "finished_at": "2026-12-12T04:33:31.210572Z"
+  },
+  "agent_setup": {
+    "started_at": "2026-12-12T04:33:31.210660Z",
+    "finished_at": "2026-12-12T04:37:31.234227Z"
+  },
+  "agent_execution": {
+    "started_at": "2026-12-12T04:37:31.235880Z",
+    "finished_at": "2026-12-12T04:38:49.487381Z"
+  },
+  "verifier": {
+    "started_at": "2026-12-12T04:38:50.835167Z",
+    "finished_at": "2026-12-12T04:39:30.054769Z"
+  },
+  "reward_valid": true,
+  "verifier_result": {
+    "rewards": {
+      "reward": 1
+    }
+  },
+  "exception_info": null,
+  "verifier_test_counts": {
+    "fail_to_pass": {
+      "PASSED": 1
+    },
+    "pass_to_pass": {
+      "PASSED": 14
+    }
+  }
+}

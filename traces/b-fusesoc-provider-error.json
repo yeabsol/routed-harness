@@ -1,0 +1,14 @@
+{
+  "type": "provider_error",
+  "source": "runs/heldout/2026-12-12__07-04-27/olofk__fusesoc-776_interface__isxQBAR/agent/pi/sessions/2026-12-12T04-08-04-943Z_01a2686f-c44d-7798-9eb8-b776e91a0ea5.jsonl",
+  "trialId": "5a8242be-72b8-485e-bd67-d4763fdf8904",
+  "sessionId": "01a2686f-c44d-7798-9eb8-b776e91a0ea5",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "stopReason": "error",
+  "status": 502,
+  "title": "Bad Gateway",
+  "detail": "Upstream request failed.",
+  "timestamp": "2026-12-12T04:11:30.479Z",
+  "rewardValid": true,
+  "reward": 0
+}

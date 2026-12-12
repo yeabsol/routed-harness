@@ -1,0 +1,50 @@
+{
+  "source": "Harbor 0.28.0 trial result, sanitized",
+  "sourceSha256": "de499636f77fb0cbe7838225eb2323509b39ef928797914d168c7ba1af4f5483",
+  "id": "afe65a70-3367-4e79-840e-7b3ba223e8eb",
+  "task_name": "swe-rebench/copier-org__copier-2646",
+  "trial_name": "copier-org__copier-2646__KvW8md5",
+  "task_checksum": "4bee14f80da5327e02eb8c2d20117510127b29725a52c2972518605e9b3b0cdb",
+  "config": {
+    "agent": {
+      "kwargs": {
+        "evaluation_mode": "B"
+      }
+    }
+  },
+  "started_at": "2026-12-12T04:00:00.662405Z",
+  "finished_at": "2026-12-12T04:04:10.984497Z",
+  "environment_setup": {
+    "started_at": "2026-12-12T04:00:00.715806Z",
+    "finished_at": "2026-12-12T04:00:11.452247Z"
+  },
+  "agent_setup": {
+    "started_at": "2026-12-12T04:00:11.452317Z",
+    "finished_at": "2026-12-12T04:02:54.660804Z"
+  },
+  "agent_execution": {
+    "started_at": "2026-12-12T04:02:54.661665Z",
+    "finished_at": "2026-12-12T04:03:07.628442Z"
+  },
+  "verifier": {
+    "started_at": "2026-12-12T04:03:08.932482Z",
+    "finished_at": "2026-12-12T04:04:03.769590Z"
+  },
+  "reward_valid": true,
+  "verifier_result": {
+    "rewards": {
+      "reward": 0
+    }
+  },
+  "exception_info": {
+    "exception_type": "NonZeroAgentExitCodeError"
+  },
+  "verifier_test_counts": {
+    "fail_to_pass": {
+      "FAILED": 1
+    },
+    "pass_to_pass": {
+      "PASSED": 6
+    }
+  }
+}
