@@ -63,7 +63,11 @@ async function run(name, { provisional = false, off = false } = {}) {
     if (off) await callCommand("route-off");
     await session.prompt("Run the native fixture.");
     await session.waitForIdle();
+    const before = JSON.stringify(session.sessionManager.getEntries());
+    const requestsBefore = wire.length;
     await callCommand("route");
+    assert.equal(JSON.stringify(session.sessionManager.getEntries()), before);
+    assert.equal(wire.length, requestsBefore);
     return { errors, wire, notifications, records: session.sessionManager.getEntries()
       .filter((item) => item.customType === "routing-economics").map((item) => item.data) };
   } finally { globalThis.fetch = original; session.dispose(); }
@@ -81,5 +85,5 @@ const pinned = await run("disabled", { off: true });
 assert.deepEqual(pinned.errors, []);
 assert.equal(pinned.wire.length, 1);
 assert.equal(pinned.wire[0].payload.model, kimi);
-assert(pinned.notifications.some((item) => item.includes("estimatedReferenceUsd")));
+assert(pinned.notifications.some((item) => item.includes("Pinned A cold-input counterfactual") && item.includes("Commercial reference estimates")));
 console.log("PASS Provisional pair blocks; Flash-Lite escalates to native Kimi; route-off pins safely and route reports the counterfactual");

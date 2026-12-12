@@ -161,7 +161,9 @@ function installRouting(pi: ExtensionAPI, runtime: Runtime) {
     fixedA.efforts[0], confidence: 1 };
   let routingOff = false;
   let recentDecision: { id: number; outcome: string; rule: string } | undefined;
-  let receipt: Record<string, unknown> | undefined;
+  let receipt: (Record<string, unknown> & { pinnedA: { estimatedReferenceUsd: number | null } | null }) | undefined;
+  let lastExplanation: { failedTest: boolean; commandFailures: number;
+    stay?: number | null; change?: number | null; current?: number | null } | undefined;
   let signals = new TaskSignals(policy);
   let selection: Selection | undefined;
   let failure: string | undefined = "task-not-started";
@@ -224,6 +226,7 @@ function installRouting(pi: ExtensionAPI, runtime: Runtime) {
     const decision = decide(policy, snapshot, recommendation);
     const decisionId = ++sequence;
     recentDecision = { id: decisionId, outcome: decision.action, rule: decision.rule };
+    lastExplanation = { failedTest: features.failedTest, commandFailures: features.commandFailures };
     trace("policy_decision", { id: decisionId, engine: routingOff || pinned ? "pinned" : engineId, features,
       recommendation, decision, scope: snapshot.scope, requiredTier: mandatoryFloor(policy, snapshot) });
     if (decision.action === "block") return stop(ctx, decision.rule);
@@ -234,6 +237,8 @@ function installRouting(pi: ExtensionAPI, runtime: Runtime) {
     const proposed = { model: decision.model, effort: decision.effort };
     const stay = current ? context.estimate(pricing, current, view, now, current) : null;
     const change = context.estimate(pricing, proposed, view, now, current);
+    lastExplanation.stay = stay?.referenceUsd ?? null;
+    lastExplanation.change = change.referenceUsd;
     const currentAllowed = !!current && mayDispatch(policy, snapshot, current);
     const deferred = !!stay && preferStaying(stay, change, currentAllowed, !currentAllowed);
     if (deferred) recentDecision = { id: decisionId, outcome: "stay", rule: "reference-cost" };
@@ -270,7 +275,7 @@ function installRouting(pi: ExtensionAPI, runtime: Runtime) {
       try {
         const result = await runCommand(root, command, signal);
         signals.outcome(id, command.kind, result.exitCode);
-        return { content: [{ type: "text", text: result.output || `Exit status: ${result.exitCode ?? "unavailable"}` }],
+        return { content: [{ type: "text", text: `Exit status: ${result.exitCode ?? "unavailable"}${result.output ? "\n" + result.output : ""}` }],
           details: { exitCode: result.exitCode }, isError: result.exitCode !== 0 };
       } finally { executing--; }
     },
@@ -279,7 +284,26 @@ function installRouting(pi: ExtensionAPI, runtime: Runtime) {
   if (!child) {
     pi.registerCommand("route", { description: "Show the latest route and task accounting",
       handler: async (_args, ctx) => {
-        ctx.ui.notify(JSON.stringify({ selection, decision: recentDecision, accounting: receipt ?? trial.summary() }), "info");
+        const route = selection ? `Selected ${selection.model} at ${selection.effort} effort.` : "No model is selected.";
+        const reasons: Record<string, string> = {
+          "eligible-recommendation": "the recommendation met the policy requirements",
+          "policy-selection": "policy chose an eligible model instead of the recommendation",
+          hold: "the active-call or switch cooldown hold applies",
+          "reference-cost": "the reference cost favored staying",
+          "no-compliant-model": "no model met the current policy requirements",
+          "active-ineligible": "an active tool held the route and the current model was ineligible",
+          "zero-spend": "the zero-spend guard blocked inference",
+        };
+        const decision = recentDecision ?
+          `Decision: ${recentDecision.outcome}. Reason: ${reasons[recentDecision.rule] ?? recentDecision.rule}.` :
+          "No routing decision yet.";
+        const info = lastExplanation;
+        const signalsText = info ? `Failed test latch: ${info.failedTest ? "active" : "clear"}. Recent command failures: ${info.commandFailures}.` : "";
+        const estimate = (value: number | null | undefined) => value == null ? "unavailable" : `$${value.toFixed(8)}`;
+        const costs = info ? `Commercial reference estimates: stay ${estimate(info.stay)}, switch ${estimate(info.change)}, latest dispatch ${estimate(info.current)}.` : "";
+        const pinnedEstimate = receipt?.pinnedA ?
+          "Pinned A cold-input counterfactual: " + estimate(receipt.pinnedA.estimatedReferenceUsd) + "." : "";
+        ctx.ui.notify([route, decision, signalsText, costs, pinnedEstimate].filter(Boolean).join("\n"), "info");
       } });
     pi.registerCommand("route-off", { description: "Pin the high-tier route for the next task",
       handler: async (_args, ctx) => {
@@ -332,6 +356,7 @@ function installRouting(pi: ExtensionAPI, runtime: Runtime) {
     delegated = false;
     receipt = undefined;
     recentDecision = undefined;
+    lastExplanation = undefined;
     if (!child) trial.beginTask();
     context.reset();
     request = undefined;
@@ -378,6 +403,7 @@ function installRouting(pi: ExtensionAPI, runtime: Runtime) {
       referenceUsd: warmMatch === false ? resolved.cold : resolved.referenceUsd,
       predicted, raw: null, reservation };
     planned = undefined;
+    if (lastExplanation) lastExplanation.current = request.referenceUsd;
     trace("request", { id: request.id, comparisonId: request.comparisonId, decisionId: request.decisionId, selection: selected,
       generation: request.generation, wireBytes: wire.bytes, wireToolPairs: wire.toolPairs, wireVisibleBlocks: wire.visibleBlocks,
       projectedPrompt: resolved.buckets.prompt, dispatchPromptEstimate: estimate.buckets.prompt,
