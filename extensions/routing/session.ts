@@ -13,7 +13,7 @@ import { checkedRoot, checkPath, inside, workspaceRejection, type WorkspaceRejec
 import { TaskSignals } from "./signals.ts";
 import { artifactPath, childLimits, runSubtask, specification } from "./subtask.ts";
 import { TrialBudget } from "./trial.ts";
-import { QuotaLedger, quotaError, retryDelay } from "./quota.ts";
+import { QuotaLedger, isRateLimitError, quotaError, retryDelay } from "./quota.ts";
 import { googleUrl, nvidiaUrl, kimi, lightning, lightningValidationModel, nvidiaDefaultPayload } from "./providers.ts";
 
 type Command = { kind: "test" | "command"; argv: string[] };
@@ -139,8 +139,7 @@ function loadRuntime() {
   const admission = { permitGitMetadata, opaqueSymlinks: permitGitMetadata && process.env.ROUTED_OPAQUE_SYMLINKS === "yes" };
   return { engine, engineId, commands, root, policy, pricing, configuredScope, free, childFree, artifacts, admission,
     trial: new TrialBudget(callLimit === undefined ? Infinity : Number(callLimit),
-      rpm !== undefined || rpd !== undefined ? { minute: Number(rpm), day: Number(rpd),
-        localOnly: process.env.ROUTED_NVIDIA_QUOTA_MODE === "local-ceilings" } : undefined,
+      rpm !== undefined || rpd !== undefined ? { minute: Number(rpm), day: Number(rpd) } : undefined,
       new QuotaLedger(process.env.ROUTED_QUOTA_DIR), Boolean(process.env.ROUTED_QUOTA_DIR),
       process.env.ROUTED_GOOGLE_RESET_UTC === "8" ? 8 : undefined) };
 }
@@ -439,9 +438,9 @@ function installRouting(pi: ExtensionAPI, runtime: Runtime) {
     if (request && event.status === 429) request.throttled = { delay: retryDelay(event.headers, Date.now()) };
   });
 
-  function recordThrottle(message = "") {
-    if (!request?.throttled) return;
-    const { kind, delay } = quotaError(message, request.throttled.delay);
+  function recordThrottle(message = "", terminalProviderError = false) {
+    if (!request || (!request.throttled && !(terminalProviderError && isRateLimitError(message)))) return;
+    const { kind, delay } = quotaError(message, request.throttled?.delay ?? null);
     trial.throttle(request.reservation.provider, kind, delay);
     trace("quota_throttle", { provider: request.reservation.provider, status: 429, kind, retryMs: delay });
     request.throttled = undefined;
@@ -471,7 +470,8 @@ function installRouting(pi: ExtensionAPI, runtime: Runtime) {
 
   pi.on("message_end", (event, ctx) => {
     if (event.message.role !== "assistant") return;
-    recordThrottle(event.message.errorMessage);
+    if (request?.selection.model === modelKey({ provider: event.message.provider, id: event.message.model }))
+      recordThrottle(event.message.errorMessage, event.message.stopReason === "error");
     const cost = event.message.usage.cost;
     const billedUsd = cost.totalFromProvider === true && Number.isFinite(cost.total) && cost.total >= 0 ? cost.total : null;
     if (billedUsd !== null && billedUsd > 0) trial.spendViolation = true;

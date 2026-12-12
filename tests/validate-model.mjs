@@ -118,7 +118,7 @@ async function offline() {
   const pacedRequest = { payload: { model: lightning } };
   await paced(pacedRequest, nvidiaCtx);
   await paced(pacedRequest, nvidiaCtx);
-  await assert.rejects(paced(pacedRequest, nvidiaCtx), /provider-daily-quota/);
+  await assert.rejects(paced(pacedRequest, nvidiaCtx), /local-daily-ceiling/);
   assert.throws(() => assertProviderSucceeded([
     { type: "validation_request", request: 1 },
     { type: "validation_http", status: 503 },

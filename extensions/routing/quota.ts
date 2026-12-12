@@ -6,7 +6,7 @@ export const minuteMs = 60_000;
 const dayMs = 24 * 60 * minuteMs;
 export const maxQuotaWaitMs = 60_000;
 export type Reservation = { id: string; provider: string; at: number; input: number };
-export type QuotaLimits = { minute: number; day: number; input: number; localOnly?: boolean; dailyResetUtcHour?: number };
+export type QuotaLimits = { minute: number; day: number; input: number; dailyResetUtcHour?: number };
 type Block = { kind: "minute" | "daily" | "unknown"; until: number };
 type State = { version: 1; requests: Reservation[]; blocks: Record<string, Block> };
 const empty = (): State => ({ version: 1, requests: [], blocks: {} });
@@ -50,16 +50,16 @@ export class QuotaLedger {
   }
 
   reserve(provider: string, input: number, limits: QuotaLimits, now: number):
-    Reservation | { reason: "provider-daily-quota" | "provider-quota-unknown" | "provider-input-too-large" | "provider-minute-quota" | "local-daily-ceiling" | "local-minute-ceiling"; waitMs?: number } {
+    Reservation | { reason: "provider-daily-quota" | "provider-quota-unknown" | "local-input-ceiling" | "provider-minute-quota" | "local-daily-ceiling" | "local-minute-ceiling"; waitMs?: number } {
     return this.transact(now, (state) => {
       const all = state.requests.filter((row) => row.provider === provider);
       const block = state.blocks[provider];
       if (block?.kind === "daily") return { reason: "provider-daily-quota" };
       const dayStart = limits.dailyResetUtcHour === undefined ? now - dayMs + 1 : quotaDayStart(now, limits.dailyResetUtcHour);
       const daily = all.filter((row) => row.at >= dayStart);
-      if (daily.length >= limits.day) return { reason: limits.localOnly ? "local-daily-ceiling" : "provider-daily-quota" };
       if (block?.kind === "unknown") return { reason: "provider-quota-unknown" };
-      if (input > limits.input) return { reason: "provider-input-too-large" };
+      if (daily.length >= limits.day) return { reason: "local-daily-ceiling" };
+      if (input > limits.input) return { reason: "local-input-ceiling" };
       const window = all.filter((row) => row.at > now - minuteMs);
       let readyAt = block?.until ?? now;
       let total = window.reduce((sum, row) => sum + row.input, input);
@@ -67,7 +67,7 @@ export class QuotaLedger {
         readyAt = Math.max(readyAt, window[i].at + minuteMs);
         total -= window[i].input;
       }
-      if (readyAt > now) return { reason: block ? "provider-minute-quota" : limits.localOnly ? "local-minute-ceiling" : "provider-minute-quota", waitMs: readyAt - now };
+      if (readyAt > now) return { reason: block ? "provider-minute-quota" : "local-minute-ceiling", waitMs: readyAt - now };
       const reservation = { id: randomUUID(), provider, at: now, input };
       state.requests.push(reservation);
       return reservation;
@@ -98,6 +98,16 @@ export function retryDelay(headers: Record<string, string>, now: number) {
   if (!value) return null;
   const ms = /^\d+(?:\.\d+)?$/.test(value) ? Number(value) * 1000 : Date.parse(value) - now;
   return Number.isFinite(ms) ? Math.min(dayMs, Math.max(0, Math.ceil(ms))) : null;
+}
+
+// Some pinned native providers report a non-2xx status in their terminal
+// error envelope without firing after_provider_response for that response.
+export function isRateLimitError(message: string): boolean {
+  if (/^429(?:\s|:|$)/.test(message)) return true;
+  try {
+    const payload = JSON.parse(message) as { status?: unknown; error?: { code?: unknown } } | null;
+    return payload?.status === 429 || payload?.error?.code === 429;
+  } catch { return false; }
 }
 
 export function quotaError(message: string, headerDelay: number | null) {

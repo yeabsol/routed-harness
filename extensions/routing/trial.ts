@@ -17,12 +17,12 @@ export class TrialBudget {
   private readonly calls = new Map<string, Usage>();
   private attempts = 0;
   private readonly callLimit: number;
-  private readonly nvidia?: { minute: number; day: number; localOnly?: boolean };
+  private readonly nvidia?: { minute: number; day: number };
   private readonly googleDailyResetUtcHour?: number;
   private readonly ledger: QuotaLedger;
   private readonly pace: boolean;
 
-  constructor(callLimit = Infinity, nvidia?: { minute: number; day: number; localOnly?: boolean },
+  constructor(callLimit = Infinity, nvidia?: { minute: number; day: number },
     ledger = new QuotaLedger(), pace = false, googleDailyResetUtcHour?: number) {
     if (callLimit !== Infinity && (!Number.isSafeInteger(callLimit) || callLimit < 1))
       throw new Error("Invalid trial request limit");
@@ -43,7 +43,8 @@ export class TrialBudget {
 
   reserve(provider: string, estimatedPrompt: number, now: number, model: string) {
     if (this.spendViolation) return { reason: "zero-spend" } as const;
-    if (this.attempts >= this.callLimit || !Object.hasOwn(limits, provider)) return { reason: "provider-quota" } as const;
+    if (this.attempts >= this.callLimit) return { reason: "trial-request-cap" } as const;
+    if (!Object.hasOwn(limits, provider)) return { reason: "quota-provider-unsupported" } as const;
     const name = provider as keyof typeof limits;
     const limit = name === "google" && model === flashLite ? { minute: 15, day: 500, input: 200_000, dailyResetUtcHour: this.googleDailyResetUtcHour } :
       name === "nvidia" && this.nvidia ? { ...limits.nvidia, ...this.nvidia } : limits[name];
