@@ -1,6 +1,6 @@
 # Corrected Best protocol
 
-This branch is based on submission commit `8a0e4dafb1c71b38c0c240e61ffd7df97dfba175`. The frozen implementation and evaluation checkpoint is `aa462470c9d2a2407068e5f696a22f07cb030370`. Original results, the VP memo, predictions and held-out task list remain the primary evidence. This protocol has no live results yet. After separate authorization, archive corrected outcomes as **Best, after fix**, with distinct run locations and the corrected revision. Do not pool them with the original results or interpret the comparison as isolating the effect of routing.
+This branch is based on submission commit `8a0e4dafb1c71b38c0c240e61ffd7df97dfba175`. The frozen implementation and evaluation checkpoint is `aa462470c9d2a2407068e5f696a22f07cb030370`. Original results, the VP memo, predictions and held-out task list remain the primary evidence. The separately authorized evaluation is complete. The [Best, after fix results](../RESULTS.md#best-after-fix) preserve the initial setup-failed attempt and the recovery with four valid zeros and one unattempted task. The [evidence index](../SUPPLEMENTARY_EVIDENCE.md#both-corrected-best-attempts) records each revision and its distinct run location. The comparison reflects the combined corrections.
 
 ## Corrections
 
@@ -17,4 +17,4 @@ The corrected Harbor adapter opt-in is `evaluation_mode=Best` with `corrected_be
 
 Run `ROUTED_REQUIRE_VALIDATION_EVIDENCE=yes bash tests/run-routing-acceptance.sh` from the correction worktree in WSL. The Docker suite uses the existing image with networking disabled, read-only source mounts and a disposable copy of installed Pi for the patch. A second check, `bash tests/run-evaluation-fixture.sh`, runs the unrelated original A/B/Best fixture. Neither command uses live provider credentials or the official ledger.
 
-Before any corrected held-out run, obtain approval for one unrelated live compatibility fixture. Use one session, expect one request to Lightning and one to Flash-Lite, cap the session at four requests total, reuse the existing ledger without resetting it, and allow no automatic retries or paid fallback. A genuine nonzero approved test must lead to a successful Flash-Lite response carrying the original nonce in the same session. Keep all fixture evidence separate. Offline serializer tests cannot establish acceptance by the live endpoint.
+The separately authorized Phase 12C compatibility fixture passed all 13 live checks before corrected held-out execution. It used one request per provider and preserved the genuine test exit status and nonce within one Pi session. Its evidence is stored separately from held-out results. [Phase 12C evidence](../SUPPLEMENTARY_EVIDENCE.md#phase-12c)
