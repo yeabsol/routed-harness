@@ -5,7 +5,7 @@ export type Model = {
   availability: "validated" | "provisional"; route: "free" | "paid";
 };
 export type Policy = {
-  version: 1; models: Model[]; taskCeilingUsd: 0; latencyTargetMs: number;
+  version: 1 | 2; fileErrors?: { failedTurns: number; window: number; effort: Effort }; models: Model[]; taskCeilingUsd: 0; latencyTargetMs: number;
   sensitivePaths: string[]; sensitiveFloor: 2;
   stepUp: { failedTests: 1; failedCommands: number; commandWindow: number };
   stepDown: { cleanTurns: number }; cooldownTurns: number;
@@ -16,7 +16,7 @@ export type Facts = {
   scope: "routine" | "sensitive" | "unknown"; current?: Selection; active: boolean;
   cooldown: number; requiredTier: Tier; mayStepDown: boolean;
   available: ReadonlySet<string>; free: ReadonlySet<string>; spendViolation: boolean;
-  latencyMs?: ReadonlyMap<string, number>;
+  requiredEffort?: Effort; latencyMs?: ReadonlyMap<string, number>;
 };
 export type Decision = ({ action: "stay" | "switch"; rule: string } & Selection) |
   { action: "block"; rule: string };
@@ -25,7 +25,11 @@ const isInteger = (value: unknown) => Number.isSafeInteger(value) && Number(valu
 
 export function parsePolicy(json: string): Policy {
   const policy = JSON.parse(json) as Policy;
-  if (policy?.version !== 1 || policy.taskCeilingUsd !== 0 || policy.sensitiveFloor !== 2 ||
+  const files = policy?.fileErrors;
+  const validVersion = policy?.version === 1 ? files === undefined :
+    policy?.version === 2 && !!files && isInteger(files.failedTurns) && isInteger(files.window) &&
+      files.failedTurns <= files.window && files.effort === "high";
+  if (!validVersion || policy.taskCeilingUsd !== 0 || policy.sensitiveFloor !== 2 ||
       !isInteger(policy.latencyTargetMs) || !isInteger(policy.cooldownTurns) ||
       !isInteger(policy.stepDown?.cleanTurns) || policy.stepUp?.failedTests !== 1 ||
       !isInteger(policy.stepUp.failedCommands) || !isInteger(policy.stepUp.commandWindow) ||
@@ -65,7 +69,7 @@ function eligible(model: Model, facts: Facts, floor: Tier) {
 export function mayDispatch(policy: Policy, facts: Facts, selection: Selection) {
   const model = policy.models.find((entry) => modelKey(entry) === selection.model);
   return !facts.spendViolation && !!model && eligible(model, facts, mandatoryFloor(policy, facts)) &&
-    model.efforts.includes(selection.effort);
+    model.efforts.includes(selection.effort) && (!facts.requiredEffort || selection.effort === facts.requiredEffort);
 }
 
 export function decide(policy: Policy, facts: Facts, recommendation: Recommendation): Decision {
@@ -78,7 +82,8 @@ export function decide(policy: Policy, facts: Facts, recommendation: Recommendat
       { action: "block", rule: "active-ineligible" };
   }
   const currentTier = policy.models.find((model) => modelKey(model) === current?.model)?.tier;
-  let candidates = policy.models.filter((model) => eligible(model, facts, floor));
+  let candidates = policy.models.filter((model) => eligible(model, facts, floor) &&
+    (!facts.requiredEffort || model.efforts.includes(facts.requiredEffort)));
   if (!candidates.length) return { action: "block", rule: "no-compliant-model" };
   if (facts.mayStepDown && currentTier === 2 && floor === 1 &&
       candidates.some((model) => model.tier === 1)) {
@@ -90,9 +95,9 @@ export function decide(policy: Policy, facts: Facts, recommendation: Recommendat
   const recommended = candidates.find((model) => modelKey(model) === recommendation.model);
   const selected = recommended ?? (current && candidates.find((model) => modelKey(model) === current.model)) ??
     candidates.slice().sort((a, b) => a.tier - b.tier || (modelKey(a) < modelKey(b) ? -1 : 1))[0];
-  const effort = recommended && selected.efforts.includes(recommendation.effort) ? recommendation.effort :
+  const effort = facts.requiredEffort ?? (recommended && selected.efforts.includes(recommendation.effort) ? recommendation.effort :
     current?.model === modelKey(selected) && selected.efforts.includes(current.effort) ? current.effort :
-    selected.efforts[0];
+    selected.efforts[0]);
   const model = modelKey(selected);
   return { model, effort, action: current?.model === model && current.effort === effort ? "stay" : "switch",
     rule: recommended ? "eligible-recommendation" : "policy-selection" };

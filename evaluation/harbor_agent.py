@@ -21,6 +21,7 @@ class RoutedPiOptions(PiOptions):
     evaluation_mode: Literal["A", "B", "Best"] = "Best"
     fixture: bool = False
     corrected_best: bool = False
+    experimental_file_errors: bool = False
 
 
 class RoutedPi(Pi):
@@ -35,6 +36,10 @@ class RoutedPi(Pi):
         self.evaluation_mode = self.options.evaluation_mode
         self.fixture = self.options.fixture
         self.corrected_best = self.options.corrected_best
+        self.experimental_file_errors = self.options.experimental_file_errors
+        if self.experimental_file_errors and (not self.corrected_best or
+                os.environ.get("ROUTED_EXPERIMENTAL_FILE_ERRORS_APPROVED") != "yes"):
+            raise ValueError("Experimental corrected Best file errors require separate authorization")
         if self.corrected_best and (self.fixture or self.evaluation_mode != "Best"):
             raise ValueError("The corrected protocol is only available for Best")
 
@@ -61,7 +66,8 @@ class RoutedPi(Pi):
         env = {"ROUTED_EVAL_ARMED": "yes", "ROUTED_SCOPE_CLASS": scope,
                "ROUTED_ENGINE": os.environ.get("ROUTED_ENGINE", "rules"),
                "ROUTED_CORRECTED_BEST": "yes" if self.corrected_best else "no",
-               "ROUTED_OPAQUE_SYMLINKS": "yes" if self.corrected_best else "no"}
+               "ROUTED_OPAQUE_SYMLINKS": "yes" if self.corrected_best else "no",
+               "ROUTED_EXPERIMENTAL_FILE_ERRORS_APPROVED": "yes" if self.experimental_file_errors else "no"}
         mock = ""
         if self.fixture:
             remote = f"{CONTROL}/mock-provider.mjs"

@@ -1,0 +1,47 @@
+{
+  "version": 2,
+  "models": [
+    {
+      "provider": "google",
+      "id": "gemini-3.1-flash-lite",
+      "tier": 2,
+      "efforts": [
+        "medium",
+        "high"
+      ],
+      "availability": "validated",
+      "route": "free"
+    },
+    {
+      "provider": "nvidia",
+      "id": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "tier": 1,
+      "efforts": [
+        "low"
+      ],
+      "availability": "validated",
+      "route": "free"
+    }
+  ],
+  "taskCeilingUsd": 0,
+  "latencyTargetMs": 30000,
+  "sensitivePaths": [
+    "payments",
+    "auth"
+  ],
+  "sensitiveFloor": 2,
+  "stepUp": {
+    "failedTests": 1,
+    "failedCommands": 2,
+    "commandWindow": 3
+  },
+  "stepDown": {
+    "cleanTurns": 3
+  },
+  "cooldownTurns": 2,
+  "fileErrors": {
+    "failedTurns": 2,
+    "window": 3,
+    "effort": "high"
+  }
+}

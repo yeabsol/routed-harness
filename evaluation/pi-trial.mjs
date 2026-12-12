@@ -1,3 +1,4 @@
+import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { constants, accessSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -48,6 +49,14 @@ try {
         freeze.verdicts?.length !== 4 || !["rules", "weighted"].includes(freeze.engine))
       throw new Error("Expected the validated frozen alternative pair");
     frozenPolicy = freeze.policy;
+    if (process.env.ROUTED_EXPERIMENTAL_FILE_ERRORS_APPROVED === "yes") {
+      if (!corrected) throw new Error("Experimental file errors require corrected Best");
+      const { version, fileErrors, ...rest } = JSON.parse(readFileSync(
+        new URL("../policy/routing.flash-lite-lightning.experimental.v2.json", import.meta.url), "utf8"));
+      assert.deepEqual({ ...rest, version: 1 }, freeze.policy);
+      if (version !== 2 || !fileErrors) throw new Error("Missing experimental corrected policy");
+      frozenPolicy = { ...rest, version, fileErrors };
+    }
     const useLightning = freeze.pair === "flash-lite-lightning";
     if (corrected && (!useLightning || freeze.engine !== "rules" || freeze.trialCallLimit !== 60))
       throw new Error("Corrected Best requires the original pair, engine and 60-request cap");
@@ -113,7 +122,7 @@ try {
   const id = session.sessionManager.getSessionId();
   console.log(JSON.stringify({ type: "routed_agent_loaded", mode, sessionId: id, piVersion: "1.8.0",
     ...(corrected && { protocol: "best-after-fix", platform: "Pi 1.8.0 with a local Google adapter patch",
-      workspaceScope: process.env.ROUTED_SCOPE_CLASS }) }));
+      workspaceScope: process.env.ROUTED_SCOPE_CLASS, policyVersion: frozenPolicy?.version }) }));
   let promptFailed = false;
   try {
     await session.prompt(readFileSync(instructionPath, "utf8"));

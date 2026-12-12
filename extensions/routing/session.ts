@@ -137,6 +137,9 @@ function loadRuntime() {
   if (callLimit !== undefined && !/^\d+$/.test(callLimit)) throw new Error("Invalid trial request limit");
   const permitGitMetadata = commands.size === 0 && process.env.ROUTED_EVAL_FILE_TOOLS_ONLY === "yes";
   const admission = { permitGitMetadata, opaqueSymlinks: permitGitMetadata && process.env.ROUTED_OPAQUE_SYMLINKS === "yes" };
+  if (policy.fileErrors && (!permitGitMetadata || process.env.ROUTED_CORRECTED_BEST !== "yes" ||
+      process.env.ROUTED_EXPERIMENTAL_FILE_ERRORS_APPROVED !== "yes"))
+    throw new Error("Experimental file-error policy is not authorized");
   return { engine, engineId, commands, root, policy, pricing, configuredScope, free, childFree, artifacts, admission,
     trial: new TrialBudget(callLimit === undefined ? Infinity : Number(callLimit),
       rpm !== undefined || rpd !== undefined ? { minute: Number(rpm), day: Number(rpd) } : undefined,
@@ -162,8 +165,9 @@ function installRouting(pi: ExtensionAPI, runtime: Runtime) {
   let routingOff = false;
   let recentDecision: { id: number; outcome: string; rule: string } | undefined;
   let receipt: (Record<string, unknown> & { pinnedA: { estimatedReferenceUsd: number | null } | null }) | undefined;
-  let lastExplanation: { failedTest: boolean; commandFailures: number;
+  let lastExplanation: { failedTest: boolean; commandFailures: number; file?: ReturnType<typeof fileSignal>;
     stay?: number | null; change?: number | null; current?: number | null } | undefined;
+  function fileSignal() { return signals.fileSignal; }
   let signals = new TaskSignals(policy);
   let selection: Selection | undefined;
   let failure: string | undefined = "task-not-started";
@@ -207,9 +211,12 @@ function installRouting(pi: ExtensionAPI, runtime: Runtime) {
       return (!routingOff || modelKey(entry) === fixedChoice.model) && !!model &&
         approvedTransport(model) && ctx.modelRegistry.hasConfiguredAuth(model);
     }).map(modelKey));
+    const fileFloor = signals.fileSignal.floorActive;
     return { scope, current: selection, active: executing > 0, available, free, spendViolation: trial.spendViolation,
-      cooldown: signals.cooldown, requiredTier: child?.floor === 2 ? 2 : signals.mayStepDown ? 1 : signals.requiredTier,
-      mayStepDown: signals.mayStepDown, latencyMs };
+      cooldown: signals.cooldown,
+      requiredTier: child?.floor === 2 || fileFloor ? 2 : signals.mayStepDown ? 1 : signals.requiredTier,
+      requiredEffort: fileFloor ? policy.fileErrors?.effort : undefined,
+      mayStepDown: signals.mayStepDown && !fileFloor, latencyMs };
   }
 
   function workspaceReady(ctx: ExtensionContext): boolean {
@@ -226,9 +233,11 @@ function installRouting(pi: ExtensionAPI, runtime: Runtime) {
     const decision = decide(policy, snapshot, recommendation);
     const decisionId = ++sequence;
     recentDecision = { id: decisionId, outcome: decision.action, rule: decision.rule };
-    lastExplanation = { failedTest: features.failedTest, commandFailures: features.commandFailures };
+    lastExplanation = { failedTest: features.failedTest, commandFailures: features.commandFailures,
+      ...(policy.fileErrors && { file: signals.fileSignal }) };
     trace("policy_decision", { id: decisionId, engine: routingOff || pinned ? "pinned" : engineId, features,
-      recommendation, decision, scope: snapshot.scope, requiredTier: mandatoryFloor(policy, snapshot) });
+      recommendation, decision, scope: snapshot.scope, requiredTier: mandatoryFloor(policy, snapshot),
+      ...(policy.fileErrors && { fileErrors: { ...signals.fileSignal, requiredEffort: snapshot.requiredEffort ?? null } }) });
     if (decision.action === "block") return stop(ctx, decision.rule);
     if (decision.action === "stay") return;
     const view = projection(ctx, openingSystem, openingPrompt);
@@ -298,7 +307,8 @@ function installRouting(pi: ExtensionAPI, runtime: Runtime) {
           `Decision: ${recentDecision.outcome}. Reason: ${reasons[recentDecision.rule] ?? recentDecision.rule}.` :
           "No routing decision yet.";
         const info = lastExplanation;
-        const signalsText = info ? `Failed test latch: ${info.failedTest ? "active" : "clear"}. Recent command failures: ${info.commandFailures}.` : "";
+        const signalsText = info ? `Failed test latch: ${info.failedTest ? "active" : "clear"}. Recent command failures: ${info.commandFailures}.` +
+          (info.file ? ` File failures: ${info.file.failedTurns} of ${info.file.completedTurns} tracked turns. File-error tier floor: ${info.file.floorActive ? "active" : "clear"}.` : "") : "";
         const estimate = (value: number | null | undefined) => value == null ? "unavailable" : `$${value.toFixed(8)}`;
         const costs = info ? `Commercial reference estimates: stay ${estimate(info.stay)}, switch ${estimate(info.change)}, latest dispatch ${estimate(info.current)}.` : "";
         const pinnedEstimate = receipt?.pinnedA ?
@@ -490,6 +500,11 @@ function installRouting(pi: ExtensionAPI, runtime: Runtime) {
     if (typeof input.path !== "string" || !checkPath(root, input.path, policy.sensitivePaths, scope === "routine"))
       return block;
     input.path = resolve(root, input.path);
+    if (["read", "write", "edit"].includes(event.toolName)) signals.approveFile(event.toolCallId, event.toolName);
+  });
+
+  if (policy.fileErrors) pi.on("tool_execution_end", (event) => {
+    signals.fileResult(event.toolCallId, event.toolName, event.isError);
   });
 
   pi.on("user_bash", noShell);
