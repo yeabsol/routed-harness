@@ -26,6 +26,9 @@ try {
   delete process.env.ROUTED_POLICY_FILE;
   let frozenPolicy;
   const fixture = process.env.ROUTED_EVAL_FIXTURE === "yes";
+  const corrected = process.env.ROUTED_CORRECTED_BEST === "yes";
+  if (corrected && (fixture || mode !== "Best" || process.env.ROUTED_COMMANDS_FILE))
+    throw new Error("Corrected Best requires the classified file-tool protocol");
   const quotaDir = "/tmp/routed-eval-quota";
   const quotaMounted = readFileSync("/proc/self/mountinfo", "utf8").split("\n")
     .some((line) => line.split(" ")[4] === quotaDir);
@@ -46,6 +49,8 @@ try {
       throw new Error("Expected the validated frozen alternative pair");
     frozenPolicy = freeze.policy;
     const useLightning = freeze.pair === "flash-lite-lightning";
+    if (corrected && (!useLightning || freeze.engine !== "rules" || freeze.trialCallLimit !== 60))
+      throw new Error("Corrected Best requires the original pair, engine and 60-request cap");
     if (useLightning) {
       const pricing = readFileSync(new URL("../policy/reference-pricing.v1.json", import.meta.url), "utf8").replaceAll("\r\n", "\n");
       if (freeze.engine !== "rules" || freeze.pricingSha256 !== createHash("sha256").update(pricing).digest("hex") ||
@@ -106,7 +111,9 @@ try {
   for (const event of ["before_agent_start", "before_provider_request", "session_before_compact"])
     if (!session.extensionRunner.hasHandlers(event)) throw new Error("Routing guard failed to load");
   const id = session.sessionManager.getSessionId();
-  console.log(JSON.stringify({ type: "routed_agent_loaded", mode, sessionId: id, piVersion: "1.8.0" }));
+  console.log(JSON.stringify({ type: "routed_agent_loaded", mode, sessionId: id, piVersion: "1.8.0",
+    ...(corrected && { protocol: "best-after-fix", platform: "Pi 1.8.0 with a local Google adapter patch",
+      workspaceScope: process.env.ROUTED_SCOPE_CLASS }) }));
   let promptFailed = false;
   try {
     await session.prompt(readFileSync(instructionPath, "utf8"));

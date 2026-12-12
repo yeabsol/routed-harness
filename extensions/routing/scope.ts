@@ -1,6 +1,12 @@
 import { lstatSync, readdirSync, realpathSync } from "node:fs";
 import { isAbsolute, relative, resolve, sep } from "node:path";
 
+export type WorkspaceRejection =
+  "root-unconfigured" | "cwd-mismatch" | "protected-component" | "git-metadata" |
+  "symlink" | "hardlink-or-special" | "filesystem-error";
+
+export type WorkspaceAdmission = { permitGitMetadata?: boolean; opaqueSymlinks?: boolean };
+
 export function isSensitive(path: string, sensitive: readonly string[]) {
   const key = "/" + path.replaceAll("\\", "/").toLowerCase() + "/";
   return sensitive.some((prefix) => key.includes("/" + prefix + "/"));
@@ -38,20 +44,39 @@ export function checkedRoot(input: string) {
   return root;
 }
 
-export function scanWorkspace(root: string, sensitive: readonly string[], routine: boolean, permitGitMetadata = false) {
-  const pending = [root];
-  while (pending.length) {
-    const directory = pending.pop()!;
-    for (const entry of readdirSync(directory, { withFileTypes: true })) {
-      // Git objects, configuration and history can expose paths outside the working tree.
-      const path = resolve(directory, entry.name);
-      if (entry.name.toLowerCase() === ".git") {
-        if (permitGitMetadata && (entry.isDirectory() || entry.isFile())) continue;
-        return false;
+export function workspaceRejection(root: string | undefined, cwd: string, sensitive: readonly string[], routine: boolean,
+  { permitGitMetadata, opaqueSymlinks }: WorkspaceAdmission = {}): WorkspaceRejection | undefined {
+  if (!root) return "root-unconfigured";
+  try {
+    if (realpathSync(cwd) !== root) return "cwd-mismatch";
+    if (routine && isSensitive(root, sensitive)) return "protected-component";
+    const pending = [root];
+    while (pending.length) {
+      const directory = pending.pop()!;
+      // Revalidate queued directories before enumerating them. Opaque links are never queued.
+      if (!lstatSync(directory).isDirectory() || realpathSync(directory) !== directory) return "filesystem-error";
+      for (const name of readdirSync(directory)) {
+        const path = resolve(directory, name);
+        if (routine && isSensitive(relative(root, path), sensitive)) return "protected-component";
+        const stat = lstatSync(path);
+        // Git objects, configuration and history remain opaque even in file-tool-only workspaces.
+        if (name.toLowerCase() === ".git") {
+          if (!permitGitMetadata || !(stat.isDirectory() || (stat.isFile() && stat.nlink === 1))) return "git-metadata";
+          continue;
+        }
+        if (stat.isSymbolicLink()) {
+          if (!opaqueSymlinks) return "symlink";
+          continue; // Never resolve or traverse the target. Every file tool still calls checkPath.
+        }
+        if (stat.isDirectory()) pending.push(path);
+        else if (!stat.isFile() || stat.nlink !== 1) return "hardlink-or-special";
       }
-      if (!checkPath(root, path, sensitive, routine)) return false;
-      if (entry.isDirectory()) pending.push(path);
     }
+  } catch {
+    return "filesystem-error";
   }
-  return true;
+}
+
+export function scanWorkspace(root: string, sensitive: readonly string[], routine: boolean, permitGitMetadata = false) {
+  return workspaceRejection(root, root, sensitive, routine, { permitGitMetadata }) === undefined;
 }

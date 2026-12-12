@@ -9,6 +9,8 @@ from typing import Literal
 
 from harbor.agents.installed.pi import Pi, PiOptions
 
+from evaluation.workspace_scope import trusted_scope
+
 
 SOURCE = Path(__file__).resolve().parent.parent
 CONTROL = "/tmp/routed-harness-control"
@@ -18,6 +20,7 @@ QUOTA = "/tmp/routed-eval-quota"
 class RoutedPiOptions(PiOptions):
     evaluation_mode: Literal["A", "B", "Best"] = "Best"
     fixture: bool = False
+    corrected_best: bool = False
 
 
 class RoutedPi(Pi):
@@ -31,6 +34,9 @@ class RoutedPi(Pi):
             raise ValueError("Use Harbor 0.28.0 and Pi 1.8.0")
         self.evaluation_mode = self.options.evaluation_mode
         self.fixture = self.options.fixture
+        self.corrected_best = self.options.corrected_best
+        if self.corrected_best and (self.fixture or self.evaluation_mode != "Best"):
+            raise ValueError("The corrected protocol is only available for Best")
 
     async def install(self, environment):
         if not self.fixture:
@@ -39,7 +45,12 @@ class RoutedPi(Pi):
     async def run(self, instruction, environment, context):
         if not self.fixture and os.environ.get("ROUTED_EVAL_ARMED") != "yes":
             raise RuntimeError("Evaluation is not armed")
-        scope = "routine" if self.fixture else os.environ.get("ROUTED_EVAL_SCOPE_CLASS")
+        if self.corrected_best:
+            if os.environ.get("ROUTED_EVAL_COMMANDS_FILE"):
+                raise ValueError("Corrected Best requires file tools without a command catalog")
+            scope = trusted_scope(self.logs_dir.parent, SOURCE)
+        else:
+            scope = "routine" if self.fixture else os.environ.get("ROUTED_EVAL_SCOPE_CLASS")
         if scope not in {"routine", "sensitive"}:
             raise ValueError("Trusted workspace classification is required")
         await self.exec_as_agent(environment, command=f"umask 077 && mkdir -p {CONTROL}")
@@ -48,7 +59,9 @@ class RoutedPi(Pi):
         prompt_path = f"{CONTROL}/instruction.md"
         await self._upload_config_text(environment, content=instruction, remote_path=prompt_path, filename="instruction.md")
         env = {"ROUTED_EVAL_ARMED": "yes", "ROUTED_SCOPE_CLASS": scope,
-               "ROUTED_ENGINE": os.environ.get("ROUTED_ENGINE", "rules")}
+               "ROUTED_ENGINE": os.environ.get("ROUTED_ENGINE", "rules"),
+               "ROUTED_CORRECTED_BEST": "yes" if self.corrected_best else "no",
+               "ROUTED_OPAQUE_SYMLINKS": "yes" if self.corrected_best else "no"}
         mock = ""
         if self.fixture:
             remote = f"{CONTROL}/mock-provider.mjs"
@@ -86,10 +99,11 @@ class RoutedPi(Pi):
             env["ROUTED_COMMANDS_FILE"] = target
         logs = self.environment_logs_dir
         prefix = '' if self.fixture else '. "$HOME/.nvm/nvm.sh" && '
+        patch = f'node {CONTROL}/evaluation/patch-google-adapter.mjs "$ROUTED_PI_PACKAGE" && ' if self.corrected_best else ""
         command = (f'{prefix}export ROUTED_PI_PACKAGE="$(npm root -g)/@earendil-works/pi-coding-agent" && '
-                   f"node {mock} {CONTROL}/evaluation/pi-trial.mjs {self.evaluation_mode} {prompt_path} "
+                   f"{{ {patch}node {mock} {CONTROL}/evaluation/pi-trial.mjs {self.evaluation_mode} {prompt_path} "
                    f"{shlex.quote(str(logs / self._SESSIONS_DIRECTORY))} "
-                   f"> {shlex.quote(str(logs / self._OUTPUT_FILENAME))}")
+                   f"; }} > {shlex.quote(str(logs / self._OUTPUT_FILENAME))}")
         result = await self.exec_as_agent(environment, command=command, env=env)
         if result.return_code != 0:
             raise RuntimeError("Routed Pi stopped before completion. See agent evidence.")

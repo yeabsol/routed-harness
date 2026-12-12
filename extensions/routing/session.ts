@@ -9,7 +9,7 @@ import { RoutingContext } from "./context.ts";
 import { observedUsage, parsePricing, preferStaying, profileFor, referenceCost, type Estimate } from "./economics.ts";
 import { rules, weighted } from "./engines.ts";
 import { decide, mandatoryFloor, mayDispatch, modelKey, parsePolicy, type Facts, type Selection, type Tier } from "./policy.ts";
-import { checkedRoot, checkPath, inside, isSensitive, scanWorkspace } from "./scope.ts";
+import { checkedRoot, checkPath, inside, workspaceRejection, type WorkspaceRejection } from "./scope.ts";
 import { TaskSignals } from "./signals.ts";
 import { artifactPath, childLimits, runSubtask, specification } from "./subtask.ts";
 import { TrialBudget } from "./trial.ts";
@@ -136,7 +136,8 @@ function loadRuntime() {
   const rpd = process.env.ROUTED_NVIDIA_RPD;
   if (callLimit !== undefined && !/^\d+$/.test(callLimit)) throw new Error("Invalid trial request limit");
   const permitGitMetadata = commands.size === 0 && process.env.ROUTED_EVAL_FILE_TOOLS_ONLY === "yes";
-  return { engine, engineId, commands, root, policy, pricing, configuredScope, free, childFree, artifacts, permitGitMetadata,
+  const admission = { permitGitMetadata, opaqueSymlinks: permitGitMetadata && process.env.ROUTED_OPAQUE_SYMLINKS === "yes" };
+  return { engine, engineId, commands, root, policy, pricing, configuredScope, free, childFree, artifacts, admission,
     trial: new TrialBudget(callLimit === undefined ? Infinity : Number(callLimit),
       rpm !== undefined || rpd !== undefined ? { minute: Number(rpm), day: Number(rpd),
         localOnly: process.env.ROUTED_NVIDIA_QUOTA_MODE === "local-ceilings" } : undefined,
@@ -166,6 +167,7 @@ function installRouting(pi: ExtensionAPI, runtime: Runtime) {
   let selection: Selection | undefined;
   let failure: string | undefined = "task-not-started";
   let scope: Facts["scope"] = "unknown";
+  let workspaceReason: WorkspaceRejection | undefined;
   let expectedTools: string[] = [];
   let delegated = false;
   let childCalls = 0;
@@ -193,7 +195,8 @@ function installRouting(pi: ExtensionAPI, runtime: Runtime) {
   function stop(ctx: ExtensionContext, rule: string) {
     failure = rule;
     ctx.abort();
-    trace("policy_block", { rule, decisionId: recentDecision?.id ?? null, selection: selection ?? null });
+    trace("policy_block", { rule, decisionId: recentDecision?.id ?? null, selection: selection ?? null,
+      ...(rule === "workspace-scope" && workspaceReason ? { workspaceReason } : {}) });
     throw new Error(`Routing blocked: ${rule}`);
   }
 
@@ -209,11 +212,8 @@ function installRouting(pi: ExtensionAPI, runtime: Runtime) {
   }
 
   function workspaceReady(ctx: ExtensionContext): boolean {
-    try {
-      return !!root && realpathSync(ctx.cwd) === root &&
-        (scope !== "routine" || !isSensitive(root, policy.sensitivePaths)) &&
-        scanWorkspace(root, policy.sensitivePaths, scope === "routine", runtime.permitGitMetadata);
-    } catch { return false; }
+    workspaceReason = workspaceRejection(root, ctx.cwd, policy.sensitivePaths, scope === "routine", runtime.admission);
+    return workspaceReason === undefined;
   }
 
   async function apply(ctx: ExtensionContext, openingSystem?: string, openingPrompt?: string) {
@@ -365,7 +365,8 @@ function installRouting(pi: ExtensionAPI, runtime: Runtime) {
     const estimate = context.estimate(pricing, selected, snapshot, Date.now(), selected);
     const reservation = await trial.acquire(ctx.model!.provider, estimate.buckets.prompt, ctx.model!.id,
       (waitMs) => trace("quota_wait", { provider: ctx.model!.provider, waitMs }), active, child?.signal);
-    if ("reason" in reservation) return stop(ctx, reservation.reason);
+    if ("reason" in reservation) return stop(ctx,
+      reservation.reason === "dispatch-policy" && workspaceReason ? "workspace-scope" : reservation.reason);
     const at = reservation.at;
     responseStart = performance.now();
     const resolved = preflight?.estimate ?? estimate;
@@ -399,11 +400,13 @@ function installRouting(pi: ExtensionAPI, runtime: Runtime) {
     if (child && childCalls >= childLimits.calls) return stop(ctx, "subtask-call-limit");
     const payload = event.payload as Record<string, unknown> | null;
     const selected = selection;
-    const active = () => !failure && !!selection && selection === selected && !!ctx.model &&
+    workspaceReason = undefined;
+    const active = () => !failure && workspaceReady(ctx) && !!selection && selection === selected && !!ctx.model &&
         approvedTransport(ctx.model) && selection.model === modelKey(ctx.model) &&
-        selection.effort === pi.getThinkingLevel() && workspaceReady(ctx) && !executing &&
+        selection.effort === pi.getThinkingLevel() && !executing &&
         mayDispatch(policy, facts(ctx), selection) && pi.getActiveTools().every((tool) => expectedTools.includes(tool));
-    if (!selection || !ctx.model || !active() || !payload || payload.model !== ctx.model.id) return stop(ctx, "dispatch-policy");
+    if (!selection || !ctx.model || !active() || !payload || payload.model !== ctx.model.id)
+      return stop(ctx, workspaceReason ? "workspace-scope" : "dispatch-policy");
     if (ctx.model.provider === "openrouter") {
       if ((payload.reasoning as { effort?: string } | undefined)?.effort !== selection.effort)
         return stop(ctx, "wire-effort");
