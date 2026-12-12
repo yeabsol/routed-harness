@@ -1,6 +1,6 @@
 # The Routed Harness
 
-The Routed Harness is a routing extension for Pi that evaluates whether Copperline, a fictional payments company, can reduce coding-agent cost while preserving task success and acceptable execution time. The original SWE-rebench evaluation recorded all 15 attempts. The frozen explicit-high A arm passed one task, and B and Best passed none. [Results](RESULTS.md) · [Memo](MEMO.md)
+The Routed Harness is a routing extension for Pi that evaluates whether Copperline, a fictional payments company, can reduce coding-agent cost while preserving task success and acceptable execution time. The original SWE-rebench evaluation recorded all 15 attempts. The frozen explicit-high A arm passed one task, and B and Best passed none. [Original and corrected results](RESULTS.md) · [Memo](MEMO.md)
 
 ## Install and reproduce
 
@@ -21,13 +21,21 @@ ROUTED_REQUIRE_VALIDATION_EVIDENCE=yes bash tests/run-routing-acceptance.sh
 
 For the unrelated offline Harbor fixture, the launch plan gives a single Harbor invocation with `evaluation_mode=Best`. It records the plugin load, child run, receipt and verifier reward. [Harbor fixture command](evaluation/PLAN.md#fixture-and-installation) · [Saved fixture evidence](runs/harbor-offline-fixture/final-pair-summary.json)
 
-For a **fresh, authorized** official evaluation, set the trusted scope and free API keys as documented and run this command. The launcher reads the exact five IDs from `HELDOUT.md` and runs one serial matrix of Best, B and A with a shared quota ledger. The original matrix is preserved as recorded.
+The original submission is preserved at checkpoint `8a0e4dafb1c71b38c0c240e61ffd7df97dfba175`. The historical launch used freeze `aa462470c9d2a2407068e5f696a22f07cb030370`. The command below reproduces the original protocol in an authorized checkout and environment. It reads the unchanged task list and uses the shared quota ledger. The original evaluation is complete and no further attempts are authorized.
 
 ```bash
 ROUTED_EVAL_ARMED=yes bash evaluation/run-heldout-serial.sh
 ```
 
 [Official task list](HELDOUT.md) · [Launch prerequisites and trace linkage](evaluation/PLAN.md#later-official-runs) · [Single-arm reproduction command](evaluation/PLAN.md#reproduce-one-arm-over-the-frozen-list) · [Recovery and original attempts](evaluation/RECOVERY.md)
+
+Preview the separately authorized corrected Best matrix without executing agents or calling providers. From the correction checkout at revision `891a14d60ef50336c1a24a3333be2a7ed61db5f4`:
+
+```bash
+python3 -I -B evaluation/launch-corrected-best.py --dry-run
+```
+
+The preview retains the original task IDs, ytmusicapi-first corrected order, experimental policy v2 and the recovered setup budget. The committed [corrected results](RESULTS.md#best-after-fix) preserve all outcomes from both attempts. [Provenance and reproduction](SUPPLEMENTARY_EVIDENCE.md#both-corrected-best-attempts) · [Recovery protocol](evaluation/PHASE12B_REVIEW.md#phase-13-agent-setup-recovery)
 
 ## Configuration and engineer controls
 
@@ -48,8 +56,8 @@ Use `/route` in Pi to inspect the latest decision. Use `/route-off` to pin the h
 | R1 and R2 | Versioned authoritative policy and a common interface for deterministic rule-based and weighted engines. Offline acceptance covers precedence, conflicts and interchangeability. |
 | R3 and R5 | Cache-aware economics, native same-session context, continuation and tool pairing. Offline acceptance checks cache and context behavior. The historical live foundation verified a Groq to OpenRouter switch. |
 | R4 | Bounded child session with inherited policy floor, approved artifact copies and one usage contribution to the parent's receipt. The synthetic Harbor fixture verified the full path. |
-| R6 | Trusted numeric outcomes from approved tests and commands, escalation latches, cooldown and step-down. Offline assertions exercise both signals. Live use requires a trusted command catalog. |
-| R7 and R8 | Engineer controls, task receipts and structured decision, request and usage events. The offline Harbor fixture verified trial linkage. Held-out decision coverage and missing telemetry require final reconciliation. |
+| R6 | Trusted numeric outcomes from approved tests and commands, escalation latches, cooldown and step-down. The trusted-exit rules are verified offline and in one supplementary live switch. Experimental v2 counted eligible file errors in the corrected held-out trials. None reached the escalation threshold. |
+| R7 and R8 | Engineer controls, task receipts and structured decision, request and usage events. The offline Harbor fixture verified trial linkage. Held-out request, receipt and verifier coverage is reconciled and missing telemetry is disclosed. |
 | R9 | Pi and Harbor version pins, next-call switch regression, and explicit plugin loading through Harbor verified on the offline fixture. |
 
 [Controlled evidence](CLAIMS.md) · [Failures and frozen prediction follow-up](FAILURES.md) · [Submission checklist](evaluation/READINESS.md)

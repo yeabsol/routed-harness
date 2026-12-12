@@ -36,10 +36,36 @@ The recovery changed the host process working directory and environment startup 
 
 ## Frozen prediction adjudication
 
-The original frozen forecasts apply to eligible tuning and held-out opportunities. The reviewed held-out evidence yields **zero fully adjudicable forecast outcomes out of three**. The Brier score is unavailable because the denominator for the mean of `(prediction − outcome)²` is zero. Historical foundation tests, provider preflight and proposed supplementary tests are outside this held-out adjudication. [Frozen predictions](PREDICTIONS.md) · [Official traces](traces/README.md)
+The original frozen forecasts apply to eligible tuning and held-out opportunities. The reviewed held-out evidence yields **zero fully adjudicable forecast outcomes out of three**. The Brier score is unavailable because the denominator for the mean of `(prediction − outcome)²` is zero. Historical foundation tests, provider preflight and supplementary integration fixtures are outside this held-out adjudication. [Frozen predictions](PREDICTIONS.md) · [Official traces](traces/README.md)
 
 | Forecast | Held-out adjudication |
 | --- | --- |
 | S01 · policy bypass | Unknown across the complete exposure. No bypass was established by the saved dispatch records. Scope rejections are guard enforcement, and pyinfra Best lost its agent trace. |
 | S02 · lost continuation | No evaluable opportunity in the saved held-out traces. None shows a successful mid-session switch requiring another inference. The original incomplete pyinfra attempt cannot establish a switch. |
 | S03 · telemetry normalization | Unknown. The exports preserve normalized fields and billing provenance. They lack the independently retained raw field-presence evidence needed to adjudicate the mapping across all eligible calls. |
+
+## Supplementary failures and follow-up
+
+| Evidence | Observed result |
+| --- | --- |
+| Phase 8, session 01a268c4-de5d-71f8-8261-4f1c6abe5aac | NVIDIA HTTP 200, then Google HTTP 400 over missing tool-call thought signature. Flash-Lite did not complete the response. |
+| Phase 12, session 01a26993-cfde-7118-b880-83eaab1a759a | Both providers returned HTTP 200. The patched serializer preserved the matched tool pair and nonce within one Pi session. The full fixture failed because the model replied with exit 1 while the approved command returned 7. Visible content had the nonce and the native result carried 7 in internal details. The Google response payload omitted that internal metadata. |
+| Phase 12C | All 13 live checks passed. The genuine exit 7 and exact nonce appeared in tool output, on Google’s wire and in Flash-Lite’s reply. Both providers returned HTTP 200 in one native session. |
+
+See the [sanitized supplementary evidence](SUPPLEMENTARY_EVIDENCE.md). These fixtures use a trusted command catalog in an unrelated synthetic workspace. They do not add a held-out run, replace a reward, or create a tuning or held-out opportunity for S02.
+
+S02 requires a recorded successful switch with required follow-on inference in an eligible tuning or held-out run. The saved original runs provide no such opportunity. The unavailable pyinfra agent trace cannot establish a missed dispatch. A provider request that starts and then errors is outside S02's recurrence criterion. S02 remains unadjudicated and the Brier score remains unavailable.
+
+
+## Corrected Best failures
+
+| Trial | What the saved evidence establishes |
+| --- | --- |
+| Initial ytmusicapi | Harbor stopped in agent setup after 360 seconds. Environment setup had completed in 12.7 seconds. Agent execution and verification never started, so the result is invalid. The other four tasks were unattempted on this revision. [Initial result](runs/corrected-best/8aa33df7ee1e3a37ad86442b17a6d703a4ce4fb5/jobs/2026-12-12__14-56-08/sigma67__ytmusicapi-909_interfac__KCHWyCN/result.json) |
+| Recovered ytmusicapi | Admitted as sensitive and all 29 calls used Flash-Lite. One approved read failed with `EISDIR` on a directory. The rolling file-error count stayed at one. The agent finished and the verifier issued a valid zero. [Result and counts](runs/corrected-best/891a14d60ef50336c1a24a3333be2a7ed61db5f4/jobs/2026-12-12__15-23-14/sigma67__ytmusicapi-909_interfac__2ybZk8j/result.json) |
+| Recovered Hermes WebUI | NVIDIA HTTP 502 ended request 33. Pi returned exit 1 and Harbor emitted `NonZeroAgentExitCodeError`. Two approved reads failed with `ENOENT` on separated turns. The verifier completed with a valid zero, and request 33 has no reported token usage. [Result and counts](runs/corrected-best/891a14d60ef50336c1a24a3333be2a7ed61db5f4/jobs/2026-12-12__15-31-19/nesquena__hermes-webui-330_inter__VEbQpcS/result.json) |
+| Recovered pyinfra | All 48 requests reached Lightning. Denied paths, unavailable tools and an argument-validation error did not qualify as executed file-tool failures. The agent finished and the verifier issued a valid zero. [Result and counts](runs/corrected-best/891a14d60ef50336c1a24a3333be2a7ed61db5f4/jobs/2026-12-12__15-38-45/pyinfra-dev__pyinfra-1679_interf__ZvwuKxd/result.json) |
+| Recovered Copier | The workspace passed admission. The local `trial-request-cap` blocked the would-be 61st request. Pi returned exit 1 and the verifier issued a valid zero. No provider quota error caused this exit. [Result and counts](runs/corrected-best/891a14d60ef50336c1a24a3333be2a7ed61db5f4/jobs/2026-12-12__15-47-57/copier-org__copier-2646__iAVQqu2/result.json) |
+| Recovered FuseSoC | Unattempted. Launcher headroom required 60 NVIDIA reservations and the ledger had 55. There is no agent or verifier outcome. [Recorded stop](runs/corrected-best/891a14d60ef50336c1a24a3333be2a7ed61db5f4/attempts.jsonl) |
+
+These events add no adjudicable frozen S02 opportunity. Opening selections, requests that started and errored, and the undispatched FuseSoC cell are outside that criterion. None of the corrected trials switched models mid-session. The supplementary fixtures use an unrelated task and remain outside eligible tuning and held-out exposure. [Frozen criteria](PREDICTIONS.md#s02--lost-execution-continuation)

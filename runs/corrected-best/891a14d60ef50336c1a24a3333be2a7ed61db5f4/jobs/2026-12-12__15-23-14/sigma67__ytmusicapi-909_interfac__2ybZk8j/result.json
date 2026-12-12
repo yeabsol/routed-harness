@@ -1,0 +1,167 @@
+{
+  "task": "swe-rebench/sigma67__ytmusicapi-909_interface",
+  "revision": "891a14d60ef50336c1a24a3333be2a7ed61db5f4",
+  "sourceResultSha256": "dfa580c6e1de0a499a37b32756998bf6de18b7f2955e372dc552ebea49bf294d",
+  "taskPackage": {
+    "name": "swe-rebench/sigma67__ytmusicapi-909_interface",
+    "type": "package",
+    "digest": "sha256:0ae897d34831274cdc8d8d25139898c0ef06074dc5c72982fac63b3123af9988"
+  },
+  "trialId": "1c3565d3-b957-4855-afb0-f05b270ee756",
+  "trialName": "sigma67__ytmusicapi-909_interfac__2ybZk8j",
+  "rewardValid": true,
+  "rewards": {
+    "reward": 0.0
+  },
+  "exceptionType": null,
+  "wallSeconds": 422.900398,
+  "environmentSeconds": 12.48624,
+  "setupSeconds": 194.394939,
+  "executionSeconds": 199.997385,
+  "verifierSeconds": 6.918104,
+  "timeBounds": {
+    "started_at": "2026-12-12T12:23:20.641590Z",
+    "finished_at": "2026-12-12T12:30:23.541988Z",
+    "agent_execution": {
+      "started_at": "2026-12-12T12:26:47.659898Z",
+      "finished_at": "2026-12-12T12:30:07.657283Z"
+    }
+  },
+  "timeoutMultipliers": {
+    "agent_setup": 3.0,
+    "environment_build": 2.0,
+    "agent": null,
+    "verifier": null
+  },
+  "sourceHashes": {
+    "result.json": "dfa580c6e1de0a499a37b32756998bf6de18b7f2955e372dc552ebea49bf294d",
+    "config.json": "b843c842a00493a7a92c31fcbda9712acc600275219cf7db31d44f7b8405c2a4",
+    "lock.json": "5875aae45239960b2a9715662078abe872cb1bcdfc2a542af5e4f72eda15c32c",
+    "trial.log": "d0338314db2d07d08700c4c6c6d8b20f929d04b2b3c28f6723f57783240e2bfd",
+    "agent/pi.txt": "14204791613cc50f5da95c9817fc724202813231056030fde257c387e9091648",
+    "verifier/reward.txt": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "verifier/test-stdout.txt": "85c6852fd9b0723906c7f9c5d4f7e85284832bf1443b3ae8cf773f949ad11f9c",
+    "agent/pi/sessions/2026-12-12T12-27-00-703Z_01a26a38-8cde-74fe-aca9-9fc2c77a5fb0.jsonl": "58d293531e506f53444da536bfae5f87113a4e9835902685556d3c483a4544ee",
+    "agent/pi/routing-01a26a38-8cde-74fe-aca9-9fc2c77a5fb0.jsonl": "3e5720a25645acdef34640f89c3f068d48b5e0d5570dbf4b467c86a7b7867b89"
+  },
+  "status": "valid_zero",
+  "agentSetup": [
+    {
+      "type": "routed_google_adapter",
+      "platform": "Pi 1.8.0 with a local Google adapter patch",
+      "piAi": "1.8.0",
+      "adapterSha256": "7c40cada744890d2cc4b325727a5e5defa45ec8c66fe77399558d5df844cb62a",
+      "helperSha256": "379a788197385982eb5486396888181d87eb5b67dd00c5d131b151fd6542be72"
+    },
+    {
+      "type": "routed_agent_loaded",
+      "platform": "Pi 1.8.0 with a local Google adapter patch",
+      "mode": "Best",
+      "sessionId": "01a26a38-8cde-74fe-aca9-9fc2c77a5fb0",
+      "policyVersion": 2
+    },
+    {
+      "type": "routed_agent_done",
+      "mode": "Best",
+      "sessionId": "01a26a38-8cde-74fe-aca9-9fc2c77a5fb0",
+      "completed": true
+    }
+  ],
+  "sessionId": "01a26a38-8cde-74fe-aca9-9fc2c77a5fb0",
+  "requests": 29,
+  "usageCoverage": 29,
+  "missingUsage": 0,
+  "models": {
+    "google/gemini-3.1-flash-lite": 29
+  },
+  "requestCountsByProvider": {
+    "google": 29
+  },
+  "cacheReadCoverage": 22,
+  "cacheWriteCoverage": 0,
+  "billedCoverage": 0,
+  "promptTokens": 541999,
+  "outputTokens": 5097,
+  "cacheReadTokens": 395256,
+  "cacheCoveredPromptTokens": 465337,
+  "cacheReadExcludedInputTokens": 70081,
+  "cacheHitRateOnCoveredInput": 0.8493973185025047,
+  "actualCostPerPassedTask": null,
+  "commercialReconciledCostUsd": null,
+  "cacheWriteTokens": null,
+  "inferenceLatencyProxyMedianSeconds": 1.554,
+  "inferenceLatencyCoverage": 29,
+  "quotaWaitEvents": 9,
+  "policyDecisions": 29,
+  "tierFloors": [
+    2
+  ],
+  "scope": "sensitive",
+  "actualSwitches": 0,
+  "openingSelections": 1,
+  "midRunSwitchDecisions": 0,
+  "recommendationModels": [
+    "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b"
+  ],
+  "fileErrorMaxWindow": 1,
+  "fileErrorFloorActiveDecisions": 0,
+  "toolResults": 28,
+  "completedToolTurns": 28,
+  "toolErrors": {
+    "scope_rejected": 1,
+    "approved_EISDIR": 1
+  },
+  "approvedToolFailures": 1,
+  "failedCompletedToolTurns": 1,
+  "receipt": {
+    "type": "trial_usage",
+    "sessionId": "01a26a38-8cde-74fe-aca9-9fc2c77a5fb0",
+    "usage": {
+      "calls": 29,
+      "prompt": {
+        "known": 541999,
+        "missing": 0,
+        "total": 541999
+      },
+      "output": {
+        "known": 5097,
+        "missing": 0,
+        "total": 5097
+      },
+      "cacheRead": {
+        "known": 395256,
+        "missing": 7,
+        "total": null
+      },
+      "cacheWrite": {
+        "known": 0,
+        "missing": 29,
+        "total": null
+      },
+      "billedUsd": {
+        "known": 0,
+        "missing": 29,
+        "total": null
+      },
+      "referenceUsd": {
+        "known": 0,
+        "missing": 29,
+        "total": null
+      }
+    },
+    "modelMix": {
+      "google/gemini-3.1-flash-lite": 29
+    },
+    "cacheHitRate": null,
+    "pinnedA": {
+      "model": "google/gemini-3.1-flash-lite",
+      "estimatedReferenceUsd": 0.14314525,
+      "assumption": "Observed total token volumes repriced on pinned A, cold input, no cache writes"
+    },
+    "mode": "Best",
+    "timestamp": "2026-12-12T12:30:07.466Z"
+  },
+  "lastAssistantStop": "stop",
+  "policyBlocks": [],
+  "cause": "Agent completed, independent verifier returned zero."
+}

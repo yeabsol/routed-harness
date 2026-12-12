@@ -1,0 +1,41 @@
+{
+  "task": "swe-rebench/sigma67__ytmusicapi-909_interface",
+  "revision": "8aa33df7ee1e3a37ad86442b17a6d703a4ce4fb5",
+  "sourceResultSha256": "c5cfa1a7696d03909a5200b53327f7bc4e0c29812668bde159c714504d2743f5",
+  "taskPackage": {
+    "name": "swe-rebench/sigma67__ytmusicapi-909_interface",
+    "type": "package",
+    "digest": "sha256:0ae897d34831274cdc8d8d25139898c0ef06074dc5c72982fac63b3123af9988"
+  },
+  "trialId": "abd010c0-6ff2-43bb-9698-2715ef644c08",
+  "trialName": "sigma67__ytmusicapi-909_interfac__KCHWyCN",
+  "rewardValid": false,
+  "rewards": null,
+  "exceptionType": "AgentSetupTimeoutError",
+  "wallSeconds": 381.210209,
+  "environmentSeconds": 12.668217,
+  "setupSeconds": 360.066565,
+  "executionSeconds": null,
+  "verifierSeconds": null,
+  "timeBounds": {
+    "started_at": "2026-12-12T11:56:14.736091Z",
+    "finished_at": "2026-12-12T12:02:35.946300Z",
+    "agent_execution": null
+  },
+  "timeoutMultipliers": {
+    "agent_setup": null,
+    "environment_build": 2.0,
+    "agent": null,
+    "verifier": null
+  },
+  "sourceHashes": {
+    "result.json": "c5cfa1a7696d03909a5200b53327f7bc4e0c29812668bde159c714504d2743f5",
+    "config.json": "d9545ca23c931884030a896dd07b16cd5e94f9fda960df919abdb5568f590531",
+    "lock.json": "783feb0d4cac668d7f4fd7992c72b107fa4a4345531b173beeec786bb43cf35c",
+    "trial.log": "d4b39b3efd90cd3e65cfdd0a6f8564558fa6e8e7bd9385ec02fbeb9ad3100063",
+    "exception.txt": "70bb7b128451f171a038c1e558df700e9a3f5ec9c70860aea4ef27ce0bbff3e8"
+  },
+  "status": "invalid",
+  "cause": "Agent setup timed out after 360.0 seconds during the combined Node/Pi install.",
+  "requests": 0
+}

@@ -1,0 +1,544 @@
+{
+  "phase8": {
+    "mode": "live",
+    "passed": false,
+    "checks": {
+      "completed": false,
+      "pinnedOpening": true,
+      "realTest": true,
+      "escalated": true,
+      "pricedBeforeDispatch": true,
+      "nextProvider": true,
+      "context": false,
+      "oneSession": true,
+      "usage": false,
+      "spendGate": true
+    },
+    "sessionId": "01a268c4-de5d-71f8-8261-4f1c6abe5aac",
+    "expectedExit": 7,
+    "requestCount": 2,
+    "http": [
+      {
+        "provider": "nvidia",
+        "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "status": 200
+      },
+      {
+        "provider": "google",
+        "model": "gemini-3.1-flash-lite",
+        "status": 400
+      }
+    ],
+    "estimates": [
+      {
+        "id": 5,
+        "timestamp": "2026-12-12T05:41:04.788Z",
+        "decisionId": 4,
+        "mandatory": true,
+        "stay": {
+          "selection": {
+            "model": "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b",
+            "effort": "low"
+          },
+          "profile": "Fireworks Nemotron 3.5 Lightning commercial reference, December 2026",
+          "cold": 0.00011645,
+          "warm": null,
+          "buckets": {
+            "prompt": 1733,
+            "read": 0,
+            "write": 0,
+            "output": 149
+          },
+          "warmRead": 0,
+          "cache": "reported-miss",
+          "outputSource": "last-same-model-effort",
+          "promptSource": "calibrated-byte-ratio",
+          "writeSource": "assumed-zero",
+          "writeScenario": "unknown-tariff",
+          "referenceUsd": 0.00011645
+        },
+        "switch": {
+          "selection": {
+            "model": "google/gemini-3.1-flash-lite",
+            "effort": "high"
+          },
+          "profile": "Google Gemini 3.1 Flash-Lite Standard commercial reference, December 2026",
+          "cold": 0.00076025,
+          "warm": null,
+          "buckets": {
+            "prompt": 1505,
+            "read": 0,
+            "write": 0,
+            "output": 256
+          },
+          "warmRead": 0,
+          "cache": "model-changed",
+          "outputSource": "assumed-256",
+          "promptSource": "assumed-4-bytes-per-token",
+          "writeSource": "assumed-zero",
+          "writeScenario": "unknown-tariff",
+          "referenceUsd": 0.00076025
+        },
+        "deltaUsd": 0.0006437999999999999
+      }
+    ],
+    "usage": [
+      {
+        "requestId": 3,
+        "selection": {
+          "model": "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b",
+          "effort": "low"
+        },
+        "observed": {
+          "prompt": 1459,
+          "read": 0,
+          "write": null,
+          "output": 149,
+          "billedUsd": null
+        },
+        "billedUsd": null
+      },
+      {
+        "requestId": 6,
+        "selection": {
+          "model": "google/gemini-3.1-flash-lite",
+          "effort": "high"
+        },
+        "observed": null,
+        "billedUsd": null
+      }
+    ],
+    "billedAmounts": [
+      null,
+      null
+    ],
+    "receipt": {
+      "type": "trial_usage",
+      "sessionId": "01a268c4-de5d-71f8-8261-4f1c6abe5aac",
+      "usage": {
+        "calls": 2,
+        "prompt": {
+          "known": 1459,
+          "missing": 1,
+          "total": null
+        },
+        "output": {
+          "known": 149,
+          "missing": 1,
+          "total": null
+        },
+        "cacheRead": {
+          "known": 0,
+          "missing": 1,
+          "total": null
+        },
+        "cacheWrite": {
+          "known": 0,
+          "missing": 2,
+          "total": null
+        },
+        "billedUsd": {
+          "known": 0,
+          "missing": 2,
+          "total": null
+        },
+        "referenceUsd": {
+          "known": 0,
+          "missing": 2,
+          "total": null
+        }
+      },
+      "modelMix": {
+        "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b": 1,
+        "google/gemini-3.1-flash-lite": 1
+      },
+      "cacheHitRate": null,
+      "pinnedA": {
+        "model": "google/gemini-3.1-flash-lite",
+        "estimatedReferenceUsd": null,
+        "assumption": "Observed total token volumes repriced on pinned A, cold input, no cache writes"
+      },
+      "timestamp": "2026-12-12T05:41:05.634Z"
+    },
+    "sourceEvidenceSha256": {
+      "verification.json": "6511f37e723194c552b85ae3c85127d8add63d5993937deb2ea38e65e4191e04",
+      "transport.jsonl": "9861c6fa8a9d29a4cfdce6339f72259bf9272a74b76da1562f3bb60546fc578d",
+      "routing.jsonl": "e007ca3c3b7d9b6fc240fb69497c8ef3abd5a11b1dd4b5bbc2a5bac80b198fdf",
+      "native-session.json": "98b9c22cea4d2113af5ca1858a85fcec98d270420fc7864c1b631665e4d17534"
+    }
+  },
+  "phase12": {
+    "mode": "live",
+    "passed": false,
+    "checks": {
+      "completed": true,
+      "pinnedOpening": true,
+      "realTest": true,
+      "escalated": true,
+      "pricedBeforeDispatch": true,
+      "nextProvider": true,
+      "context": false,
+      "patchedSerialization": true,
+      "oneSession": true,
+      "usage": true,
+      "spendGate": true
+    },
+    "sessionId": "01a26993-cfde-7118-b880-83eaab1a759a",
+    "expectedExit": 7,
+    "requestCount": 2,
+    "http": [
+      {
+        "provider": "nvidia",
+        "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "status": 200
+      },
+      {
+        "provider": "google",
+        "model": "gemini-3.1-flash-lite",
+        "status": 200,
+        "foreignToolHistory": {
+          "calls": 1,
+          "results": 1,
+          "matchingId": true,
+          "nonceOnWire": true,
+          "compatibilityMarker": true,
+          "callPrecedesResult": true
+        }
+      }
+    ],
+    "estimates": [
+      {
+        "id": 5,
+        "timestamp": "2026-12-12T09:27:07.131Z",
+        "decisionId": 4,
+        "mandatory": true,
+        "stay": {
+          "selection": {
+            "model": "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b",
+            "effort": "low"
+          },
+          "profile": "Fireworks Nemotron 3.5 Lightning commercial reference, December 2026",
+          "cold": 0.00011065,
+          "warm": null,
+          "buckets": {
+            "prompt": 1689,
+            "read": 0,
+            "write": 0,
+            "output": 131
+          },
+          "warmRead": 0,
+          "cache": "reported-miss",
+          "outputSource": "last-same-model-effort",
+          "promptSource": "calibrated-byte-ratio",
+          "writeSource": "assumed-zero",
+          "writeScenario": "unknown-tariff",
+          "referenceUsd": 0.00011065
+        },
+        "switch": {
+          "selection": {
+            "model": "google/gemini-3.1-flash-lite",
+            "effort": "high"
+          },
+          "profile": "Google Gemini 3.1 Flash-Lite Standard commercial reference, December 2026",
+          "cold": 0.00074725,
+          "warm": null,
+          "buckets": {
+            "prompt": 1453,
+            "read": 0,
+            "write": 0,
+            "output": 256
+          },
+          "warmRead": 0,
+          "cache": "model-changed",
+          "outputSource": "assumed-256",
+          "promptSource": "assumed-4-bytes-per-token",
+          "writeSource": "assumed-zero",
+          "writeScenario": "unknown-tariff",
+          "referenceUsd": 0.00074725
+        },
+        "deltaUsd": 0.0006366
+      }
+    ],
+    "usage": [
+      {
+        "requestId": 3,
+        "selection": {
+          "model": "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b",
+          "effort": "low"
+        },
+        "observed": {
+          "prompt": 1435,
+          "read": 0,
+          "write": null,
+          "output": 131,
+          "billedUsd": null
+        },
+        "billedUsd": null
+      },
+      {
+        "requestId": 6,
+        "selection": {
+          "model": "google/gemini-3.1-flash-lite",
+          "effort": "high"
+        },
+        "observed": {
+          "prompt": 1224,
+          "read": null,
+          "write": null,
+          "output": 735,
+          "billedUsd": null
+        },
+        "billedUsd": null
+      }
+    ],
+    "billedAmounts": [
+      null,
+      null
+    ],
+    "receipt": {
+      "type": "trial_usage",
+      "sessionId": "01a26993-cfde-7118-b880-83eaab1a759a",
+      "usage": {
+        "calls": 2,
+        "prompt": {
+          "known": 2659,
+          "missing": 0,
+          "total": 2659
+        },
+        "output": {
+          "known": 866,
+          "missing": 0,
+          "total": 866
+        },
+        "cacheRead": {
+          "known": 0,
+          "missing": 1,
+          "total": null
+        },
+        "cacheWrite": {
+          "known": 0,
+          "missing": 2,
+          "total": null
+        },
+        "billedUsd": {
+          "known": 0,
+          "missing": 2,
+          "total": null
+        },
+        "referenceUsd": {
+          "known": 0,
+          "missing": 2,
+          "total": null
+        }
+      },
+      "modelMix": {
+        "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b": 1,
+        "google/gemini-3.1-flash-lite": 1
+      },
+      "cacheHitRate": null,
+      "pinnedA": {
+        "model": "google/gemini-3.1-flash-lite",
+        "estimatedReferenceUsd": 0.00196375,
+        "assumption": "Observed total token volumes repriced on pinned A, cold input, no cache writes"
+      },
+      "timestamp": "2026-12-12T09:27:10.531Z"
+    },
+    "sourceEvidenceSha256": {
+      "verification.json": "212d11a2e1bcf3fc17170f00357ff855ef9161a3ceb2834034768a1ca709f148",
+      "transport.jsonl": "504197695fa290406d2100ed85adaaf22682e826b61c2c871c737ddb83c4a2a9",
+      "routing.jsonl": "f25ef131e6e77c1109ea25a73931dc7456b873fdb7c54b96951de0da5662aa56",
+      "native-session.json": "decb8b5eac9503fd020481c7ef7c3c82acb8b6edb4a2bfddef4bb02b2918cf61"
+    }
+  },
+  "phase12c": {
+    "mode": "live",
+    "passed": true,
+    "checks": {
+      "bothHttp200": true,
+      "completed": true,
+      "pinnedOpening": true,
+      "realTest": true,
+      "visibleExitAndNonce": true,
+      "escalated": true,
+      "pricedBeforeDispatch": true,
+      "nextProvider": true,
+      "context": true,
+      "patchedSerialization": true,
+      "oneSession": true,
+      "usage": true,
+      "spendGate": true
+    },
+    "sessionId": "01a26a04-f455-74d9-b93f-947feeb88c73",
+    "expectedExit": 7,
+    "requestCount": 2,
+    "http": [
+      {
+        "provider": "nvidia",
+        "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "status": 200
+      },
+      {
+        "provider": "google",
+        "model": "gemini-3.1-flash-lite",
+        "status": 200,
+        "foreignToolHistory": {
+          "calls": 1,
+          "results": 1,
+          "matchingId": true,
+          "nonceOnWire": true,
+          "exitOnWire": true,
+          "compatibilityMarker": true,
+          "callPrecedesResult": true
+        }
+      }
+    ],
+    "estimates": [
+      {
+        "id": 5,
+        "timestamp": "2026-12-12T11:30:43.291Z",
+        "decisionId": 4,
+        "mandatory": true,
+        "stay": {
+          "selection": {
+            "model": "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b",
+            "effort": "low"
+          },
+          "profile": "Fireworks Nemotron 3.5 Lightning commercial reference, December 2026",
+          "cold": 0.00012859999999999998,
+          "warm": null,
+          "buckets": {
+            "prompt": 1780,
+            "read": 0,
+            "write": 0,
+            "output": 198
+          },
+          "warmRead": 0,
+          "cache": "reported-miss",
+          "outputSource": "last-same-model-effort",
+          "promptSource": "calibrated-byte-ratio",
+          "writeSource": "assumed-zero",
+          "writeScenario": "unknown-tariff",
+          "referenceUsd": 0.00012859999999999998
+        },
+        "switch": {
+          "selection": {
+            "model": "google/gemini-3.1-flash-lite",
+            "effort": "high"
+          },
+          "profile": "Google Gemini 3.1 Flash-Lite Standard commercial reference, December 2026",
+          "cold": 0.00076675,
+          "warm": null,
+          "buckets": {
+            "prompt": 1531,
+            "read": 0,
+            "write": 0,
+            "output": 256
+          },
+          "warmRead": 0,
+          "cache": "model-changed",
+          "outputSource": "assumed-256",
+          "promptSource": "assumed-4-bytes-per-token",
+          "writeSource": "assumed-zero",
+          "writeScenario": "unknown-tariff",
+          "referenceUsd": 0.00076675
+        },
+        "deltaUsd": 0.00063815
+      }
+    ],
+    "usage": [
+      {
+        "requestId": 3,
+        "selection": {
+          "model": "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b",
+          "effort": "low"
+        },
+        "observed": {
+          "prompt": 1435,
+          "read": 0,
+          "write": null,
+          "output": 198,
+          "billedUsd": null
+        },
+        "billedUsd": null
+      },
+      {
+        "requestId": 6,
+        "selection": {
+          "model": "google/gemini-3.1-flash-lite",
+          "effort": "high"
+        },
+        "observed": {
+          "prompt": 1230,
+          "read": null,
+          "write": null,
+          "output": 229,
+          "billedUsd": null
+        },
+        "billedUsd": null
+      }
+    ],
+    "billedAmounts": [
+      null,
+      null
+    ],
+    "receipt": {
+      "type": "trial_usage",
+      "sessionId": "01a26a04-f455-74d9-b93f-947feeb88c73",
+      "usage": {
+        "calls": 2,
+        "prompt": {
+          "known": 2665,
+          "missing": 0,
+          "total": 2665
+        },
+        "output": {
+          "known": 427,
+          "missing": 0,
+          "total": 427
+        },
+        "cacheRead": {
+          "known": 0,
+          "missing": 1,
+          "total": null
+        },
+        "cacheWrite": {
+          "known": 0,
+          "missing": 2,
+          "total": null
+        },
+        "billedUsd": {
+          "known": 0,
+          "missing": 2,
+          "total": null
+        },
+        "referenceUsd": {
+          "known": 0,
+          "missing": 2,
+          "total": null
+        }
+      },
+      "modelMix": {
+        "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b": 1,
+        "google/gemini-3.1-flash-lite": 1
+      },
+      "cacheHitRate": null,
+      "pinnedA": {
+        "model": "google/gemini-3.1-flash-lite",
+        "estimatedReferenceUsd": 0.00130675,
+        "assumption": "Observed total token volumes repriced on pinned A, cold input, no cache writes"
+      },
+      "timestamp": "2026-12-12T11:30:45.624Z"
+    },
+    "sourceEvidenceSha256": {
+      "verification.json": "d3bfcec7fb240082da42568d79f37f1794a52cf2e4fa2bb23fc03c15fb144d87",
+      "transport.jsonl": "9a986b6ba28176a492b27667a40585dc959beab8b6acf344e4dc22f842bf9dd7",
+      "routing.jsonl": "ff40521af3ae8e65736491da1eaf05f0dac04f901e7e883cdddf0de048cf991b",
+      "native-session.json": "47a477841a237e00e918b5b4d445431fd5197fa85999460252fb93a7fe185d9f"
+    },
+    "correctedCommit": "8aa33df7ee1e3a37ad86442b17a6d703a4ce4fb5",
+    "quotaDelta": {
+      "nvidia": 1,
+      "google": 1
+    }
+  }
+}

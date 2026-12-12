@@ -1,0 +1,6 @@
+{"task":"swe-rebench/sigma67__ytmusicapi-909_interface","scope":"sensitive","digest":"sha256:0ae897d34831274cdc8d8d25139898c0ef06074dc5c72982fac63b3123af9988","status":"started"}
+{"task":"swe-rebench/sigma67__ytmusicapi-909_interface","status":"stopped","reason":"Corrected trial has a missing or invalid verifier outcome"}
+{"task":"swe-rebench/nesquena__hermes-webui-330_interface","status":"not-run","reason":"previous stop"}
+{"task":"swe-rebench/pyinfra-dev__pyinfra-1679_interface","status":"not-run","reason":"previous stop"}
+{"task":"swe-rebench/copier-org__copier-2646","status":"not-run","reason":"previous stop"}
+{"task":"swe-rebench/olofk__fusesoc-776_interface","status":"not-run","reason":"previous stop"}

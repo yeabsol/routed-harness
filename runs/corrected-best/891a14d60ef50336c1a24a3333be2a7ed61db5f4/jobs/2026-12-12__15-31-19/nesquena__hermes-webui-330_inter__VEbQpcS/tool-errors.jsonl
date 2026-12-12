@@ -1,0 +1,12 @@
+{"turn":1,"tool":"read","category":"scope_rejected","toolCallId":"call-becb1c8e-207b-4301-a5b6-dfc3116fc1d3"}
+{"turn":2,"tool":"read","category":"scope_rejected","toolCallId":"call-faa782cc-9c68-4598-be89-7d8d2759c59f"}
+{"turn":3,"tool":"write","category":"scope_rejected","toolCallId":"call-a0bfa927-1487-4841-a7c4-630c16cb59bd"}
+{"turn":4,"tool":"read","category":"scope_rejected","toolCallId":"call-89acc498-bb09-41e1-b041-f555b0e65110"}
+{"turn":5,"tool":"write","category":"scope_rejected","toolCallId":"call-bd3c2c88-7404-4c96-a06b-eaa4594df625"}
+{"turn":6,"tool":"read","category":"scope_rejected","toolCallId":"call-aea97893-a37d-43c7-bd5a-7d8cc45d27d6"}
+{"turn":7,"tool":"read","category":"approved_ENOENT","toolCallId":"call-055ba0f7-834a-492c-907e-5851e97b5eec"}
+{"turn":8,"tool":"read","category":"scope_rejected","toolCallId":"call-71480240-1658-4136-8c91-bea352c6cc55"}
+{"turn":11,"tool":"read","category":"scope_rejected","toolCallId":"call-46175fc4-c7b8-4159-a03b-30347b50ae85"}
+{"turn":14,"tool":"read","category":"approved_ENOENT","toolCallId":"call-880d944b-4e92-470c-885c-1147dedaa1f6"}
+{"turn":18,"tool":"write","category":"scope_rejected","toolCallId":"call-86d1b801-6a8d-4e89-ba6c-28ab437ba9af"}
+{"turn":28,"tool":"edit","category":"argument_validation","toolCallId":"call-9c222ffb-8cce-43ba-8d09-45f5f9f2c918"}

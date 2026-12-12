@@ -12,7 +12,7 @@
 | `MEMO.md` | [Decision memo](../MEMO.md) recommends deferring rollout and fits one US Letter page in the print check. |
 | Submission and interview | Submit the repository URL and final commit hash, then complete the Parrot interview. [Five trace examples](../traces/README.md#five-best-decisions-for-review) |
 
-The official matrix retains the explicit-high A results and documents the deviation from the required default effort. The optional [live R6 and R9 proposal](SUPPLEMENTARY-R6-R9.md) is awaiting approval. Its results would be supplementary evidence only and are outside the official matrix and submission path.
+The official matrix retains the explicit-high A results and documents the deviation from the required default effort. The [live supplementary fixture](SUPPLEMENTARY-R6-R9.md) passed on Phase 12C. Its evidence remains outside the official matrix. The [corrected Best addendum](../RESULTS.md#best-after-fix) records both corrected attempts, four valid zeros in recovery, and the final quota stop. No further runs are authorized.
 
 ## Release gates
 
@@ -24,6 +24,6 @@ The official matrix retains the explicit-high A results and documents the deviat
 
 1. The 15 planned cells are reconciled. Keep each infrastructure or agent failure with its original verifier status.
 2. Preserve the original attempt directories locally. Review the trial verdicts, routing exports, receipts and selected failure logs before staging the rubric evidence. Keep credentials, raw prompt and tool content, and unrelated diagnostics out of the submission selection. [Linked decision evidence and five Parrot examples](../traces/README.md)
-3. Finalize the tables, failure adjudication, claims, gaps and VP memo from the same evidence. Confirm the reviewer can access the repository. Supply the repository URL and final commit hash for submission by December 12, 2026 at 23:00 EAT (20:00 UTC).
+3. The results, failure adjudication, claims, gaps and VP memo are reconciled from preserved evidence. The default-effort mismatch, incomplete Best outcomes, no observed held-out switch and unavailable cost and Brier metrics remain grading limitations. Confirm reviewer access before submitting the repository URL and final commit hash.
 
 The original interim submission and [PREDICTIONS.md](../PREDICTIONS.md) remain frozen. [Evaluation recovery](RECOVERY.md)

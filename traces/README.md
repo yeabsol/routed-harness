@@ -17,3 +17,5 @@ All five are from the same FuseSoC session. The rules engine recommended Lightni
 | 10 / 11 | Kept Lightning | 2,482 / 2,112 / 55 | The decision took the stay branch directly and emitted no comparison. |
 
 These decisions did not report actual billed amounts. The initial model selection is excluded from the switch count. The final decision had no dispatch because of the local trial cap. [Final decision](best-decisions.jsonl#L61) · [Stay branch](../extensions/routing/session.ts#L227-L232)
+
+The [trace reconstruction](../TRACE_SUMMARY.md#five-original-best-decisions) records the five original Best examples with prompt and output assumptions, dispatch reference estimates and verified token drift. The [request audit CSV](original-request-economics.csv) contains all 252 joins. The corrected trial traces remain under the separate [corrected evidence](../SUPPLEMENTARY_EVIDENCE.md#both-corrected-best-attempts).

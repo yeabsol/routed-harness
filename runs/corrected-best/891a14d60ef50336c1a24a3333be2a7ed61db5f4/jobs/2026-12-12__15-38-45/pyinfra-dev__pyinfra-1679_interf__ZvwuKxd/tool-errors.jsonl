@@ -1,0 +1,9 @@
+{"turn":3,"tool":"edit","category":"argument_validation","toolCallId":"call-a970c982-39c2-40dd-9471-70963c809977"}
+{"turn":10,"tool":"grep","category":"unavailable_tool","toolCallId":"call-07a12db6-94cf-48ac-8f9f-5f3cec6b2757"}
+{"turn":11,"tool":"read","category":"scope_rejected","toolCallId":"call-3fe7a5dc-1750-46e4-955c-575b192e5569"}
+{"turn":12,"tool":"glob","category":"unavailable_tool","toolCallId":"call-a70a5cff-73d4-4d60-92a2-cb8c6fd73f66"}
+{"turn":13,"tool":"read","category":"scope_rejected","toolCallId":"call-963e66af-9a52-44c6-ab42-ae8b4c1d9baf"}
+{"turn":14,"tool":"read","category":"scope_rejected","toolCallId":"call-a9d429c1-efae-4e89-ba62-adc6b7fba103"}
+{"turn":15,"tool":"read","category":"scope_rejected","toolCallId":"call-68d170a2-69f5-4381-9618-4df2fe91e4d9"}
+{"turn":22,"tool":"write","category":"scope_rejected","toolCallId":"call-7005645e-d080-4b33-83af-b0b1d218e86a"}
+{"turn":29,"tool":"write","category":"scope_rejected","toolCallId":"call-af72ceb8-b33f-43e1-9cea-4ade26d1dcda"}

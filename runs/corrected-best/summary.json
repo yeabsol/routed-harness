@@ -1,0 +1,761 @@
+{
+  "recoveryRevision": "891a14d60ef50336c1a24a3333be2a7ed61db5f4",
+  "initialRevision": "8aa33df7ee1e3a37ad86442b17a6d703a4ce4fb5",
+  "planned": 5,
+  "recorded": 4,
+  "valid": 4,
+  "passes": 0,
+  "validZero": 4,
+  "recoveryInvalid": 0,
+  "initialInvalid": 1,
+  "unattemptedRecovery": [
+    {
+      "task": "swe-rebench/olofk__fusesoc-776_interface",
+      "status": "not-run",
+      "reason": "Stopped before the next trial: nvidia needs 60 daily reservations; 55 available."
+    }
+  ],
+  "modelRequests": 170,
+  "observedUsageRecords": 169,
+  "providerReservations": {
+    "google": 29,
+    "nvidia": 141
+  },
+  "cacheReadCoverage": 162,
+  "cacheWriteCoverage": 0,
+  "promptTokens": 1635301,
+  "outputTokens": 25216,
+  "coveredPromptTokens": 1558639,
+  "cacheReadTokens": 1328760,
+  "medianInferenceSeconds": 1.957,
+  "wallSecondsTotal": 1947.618661,
+  "approvedToolFailures": 3,
+  "failedCompletedToolTurns": 3,
+  "scopeDenied": 21,
+  "argumentValidation": 2,
+  "unavailableTool": 2,
+  "midRunSwitches": 0,
+  "thresholdCrossings": 0,
+  "afterLastTrial": {
+    "at": "2026-12-12T12:58:28.475052+00:00",
+    "googleTracked": 31,
+    "nvidiaTracked": 445,
+    "quotaLedgerSha256": "888f5acf82e6512284faf1d769c129eaae37d8dc1f46579ce25bcb47b594b7cb"
+  },
+  "results": [
+    {
+      "task": "swe-rebench/sigma67__ytmusicapi-909_interface",
+      "revision": "8aa33df7ee1e3a37ad86442b17a6d703a4ce4fb5",
+      "sourceResultSha256": "c5cfa1a7696d03909a5200b53327f7bc4e0c29812668bde159c714504d2743f5",
+      "taskPackage": {
+        "name": "swe-rebench/sigma67__ytmusicapi-909_interface",
+        "type": "package",
+        "digest": "sha256:0ae897d34831274cdc8d8d25139898c0ef06074dc5c72982fac63b3123af9988"
+      },
+      "trialId": "abd010c0-6ff2-43bb-9698-2715ef644c08",
+      "trialName": "sigma67__ytmusicapi-909_interfac__KCHWyCN",
+      "rewardValid": false,
+      "rewards": null,
+      "exceptionType": "AgentSetupTimeoutError",
+      "wallSeconds": 381.210209,
+      "environmentSeconds": 12.668217,
+      "setupSeconds": 360.066565,
+      "executionSeconds": null,
+      "verifierSeconds": null,
+      "timeBounds": {
+        "started_at": "2026-12-12T11:56:14.736091Z",
+        "finished_at": "2026-12-12T12:02:35.946300Z",
+        "agent_execution": null
+      },
+      "timeoutMultipliers": {
+        "agent_setup": null,
+        "environment_build": 2.0,
+        "agent": null,
+        "verifier": null
+      },
+      "sourceHashes": {
+        "result.json": "c5cfa1a7696d03909a5200b53327f7bc4e0c29812668bde159c714504d2743f5",
+        "config.json": "d9545ca23c931884030a896dd07b16cd5e94f9fda960df919abdb5568f590531",
+        "lock.json": "783feb0d4cac668d7f4fd7992c72b107fa4a4345531b173beeec786bb43cf35c",
+        "trial.log": "d4b39b3efd90cd3e65cfdd0a6f8564558fa6e8e7bd9385ec02fbeb9ad3100063",
+        "exception.txt": "70bb7b128451f171a038c1e558df700e9a3f5ec9c70860aea4ef27ce0bbff3e8"
+      },
+      "status": "invalid",
+      "cause": "Agent setup timed out after 360.0 seconds during the combined Node/Pi install.",
+      "requests": 0
+    },
+    {
+      "task": "swe-rebench/sigma67__ytmusicapi-909_interface",
+      "revision": "891a14d60ef50336c1a24a3333be2a7ed61db5f4",
+      "sourceResultSha256": "dfa580c6e1de0a499a37b32756998bf6de18b7f2955e372dc552ebea49bf294d",
+      "taskPackage": {
+        "name": "swe-rebench/sigma67__ytmusicapi-909_interface",
+        "type": "package",
+        "digest": "sha256:0ae897d34831274cdc8d8d25139898c0ef06074dc5c72982fac63b3123af9988"
+      },
+      "trialId": "1c3565d3-b957-4855-afb0-f05b270ee756",
+      "trialName": "sigma67__ytmusicapi-909_interfac__2ybZk8j",
+      "rewardValid": true,
+      "rewards": {
+        "reward": 0.0
+      },
+      "exceptionType": null,
+      "wallSeconds": 422.900398,
+      "environmentSeconds": 12.48624,
+      "setupSeconds": 194.394939,
+      "executionSeconds": 199.997385,
+      "verifierSeconds": 6.918104,
+      "timeBounds": {
+        "started_at": "2026-12-12T12:23:20.641590Z",
+        "finished_at": "2026-12-12T12:30:23.541988Z",
+        "agent_execution": {
+          "started_at": "2026-12-12T12:26:47.659898Z",
+          "finished_at": "2026-12-12T12:30:07.657283Z"
+        }
+      },
+      "timeoutMultipliers": {
+        "agent_setup": 3.0,
+        "environment_build": 2.0,
+        "agent": null,
+        "verifier": null
+      },
+      "sourceHashes": {
+        "result.json": "dfa580c6e1de0a499a37b32756998bf6de18b7f2955e372dc552ebea49bf294d",
+        "config.json": "b843c842a00493a7a92c31fcbda9712acc600275219cf7db31d44f7b8405c2a4",
+        "lock.json": "5875aae45239960b2a9715662078abe872cb1bcdfc2a542af5e4f72eda15c32c",
+        "trial.log": "d0338314db2d07d08700c4c6c6d8b20f929d04b2b3c28f6723f57783240e2bfd",
+        "agent/pi.txt": "14204791613cc50f5da95c9817fc724202813231056030fde257c387e9091648",
+        "verifier/reward.txt": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+        "verifier/test-stdout.txt": "85c6852fd9b0723906c7f9c5d4f7e85284832bf1443b3ae8cf773f949ad11f9c",
+        "agent/pi/sessions/2026-12-12T12-27-00-703Z_01a26a38-8cde-74fe-aca9-9fc2c77a5fb0.jsonl": "58d293531e506f53444da536bfae5f87113a4e9835902685556d3c483a4544ee",
+        "agent/pi/routing-01a26a38-8cde-74fe-aca9-9fc2c77a5fb0.jsonl": "3e5720a25645acdef34640f89c3f068d48b5e0d5570dbf4b467c86a7b7867b89"
+      },
+      "status": "valid_zero",
+      "agentSetup": [
+        {
+          "type": "routed_google_adapter",
+          "platform": "Pi 1.8.0 with a local Google adapter patch",
+          "piAi": "1.8.0",
+          "adapterSha256": "7c40cada744890d2cc4b325727a5e5defa45ec8c66fe77399558d5df844cb62a",
+          "helperSha256": "379a788197385982eb5486396888181d87eb5b67dd00c5d131b151fd6542be72"
+        },
+        {
+          "type": "routed_agent_loaded",
+          "platform": "Pi 1.8.0 with a local Google adapter patch",
+          "mode": "Best",
+          "sessionId": "01a26a38-8cde-74fe-aca9-9fc2c77a5fb0",
+          "policyVersion": 2
+        },
+        {
+          "type": "routed_agent_done",
+          "mode": "Best",
+          "sessionId": "01a26a38-8cde-74fe-aca9-9fc2c77a5fb0",
+          "completed": true
+        }
+      ],
+      "sessionId": "01a26a38-8cde-74fe-aca9-9fc2c77a5fb0",
+      "requests": 29,
+      "usageCoverage": 29,
+      "missingUsage": 0,
+      "models": {
+        "google/gemini-3.1-flash-lite": 29
+      },
+      "requestCountsByProvider": {
+        "google": 29
+      },
+      "cacheReadCoverage": 22,
+      "cacheWriteCoverage": 0,
+      "billedCoverage": 0,
+      "promptTokens": 541999,
+      "outputTokens": 5097,
+      "cacheReadTokens": 395256,
+      "cacheCoveredPromptTokens": 465337,
+      "cacheReadExcludedInputTokens": 70081,
+      "cacheHitRateOnCoveredInput": 0.8493973185025047,
+      "actualCostPerPassedTask": null,
+      "commercialReconciledCostUsd": null,
+      "cacheWriteTokens": null,
+      "inferenceLatencyProxyMedianSeconds": 1.554,
+      "inferenceLatencyCoverage": 29,
+      "quotaWaitEvents": 9,
+      "policyDecisions": 29,
+      "tierFloors": [
+        2
+      ],
+      "scope": "sensitive",
+      "actualSwitches": 0,
+      "openingSelections": 1,
+      "midRunSwitchDecisions": 0,
+      "recommendationModels": [
+        "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b"
+      ],
+      "fileErrorMaxWindow": 1,
+      "fileErrorFloorActiveDecisions": 0,
+      "toolResults": 28,
+      "completedToolTurns": 28,
+      "toolErrors": {
+        "scope_rejected": 1,
+        "approved_EISDIR": 1
+      },
+      "approvedToolFailures": 1,
+      "failedCompletedToolTurns": 1,
+      "receipt": {
+        "type": "trial_usage",
+        "sessionId": "01a26a38-8cde-74fe-aca9-9fc2c77a5fb0",
+        "usage": {
+          "calls": 29,
+          "prompt": {
+            "known": 541999,
+            "missing": 0,
+            "total": 541999
+          },
+          "output": {
+            "known": 5097,
+            "missing": 0,
+            "total": 5097
+          },
+          "cacheRead": {
+            "known": 395256,
+            "missing": 7,
+            "total": null
+          },
+          "cacheWrite": {
+            "known": 0,
+            "missing": 29,
+            "total": null
+          },
+          "billedUsd": {
+            "known": 0,
+            "missing": 29,
+            "total": null
+          },
+          "referenceUsd": {
+            "known": 0,
+            "missing": 29,
+            "total": null
+          }
+        },
+        "modelMix": {
+          "google/gemini-3.1-flash-lite": 29
+        },
+        "cacheHitRate": null,
+        "pinnedA": {
+          "model": "google/gemini-3.1-flash-lite",
+          "estimatedReferenceUsd": 0.14314525,
+          "assumption": "Observed total token volumes repriced on pinned A, cold input, no cache writes"
+        },
+        "mode": "Best",
+        "timestamp": "2026-12-12T12:30:07.466Z"
+      },
+      "lastAssistantStop": "stop",
+      "policyBlocks": [],
+      "cause": "Agent completed, independent verifier returned zero."
+    },
+    {
+      "task": "swe-rebench/nesquena__hermes-webui-330_interface",
+      "revision": "891a14d60ef50336c1a24a3333be2a7ed61db5f4",
+      "sourceResultSha256": "97c8413df6268c6e55ab4c1e2a335b9eab34963d4bebf3835131a51817b1c2b3",
+      "taskPackage": {
+        "name": "swe-rebench/nesquena__hermes-webui-330_interface",
+        "type": "package",
+        "digest": "sha256:32fa6f55229e4a29a0ce24d823a9f7b21340d731031334428d730be44b668444"
+      },
+      "trialId": "db599ac5-908f-443d-971d-fd8d1f3083fb",
+      "trialName": "nesquena__hermes-webui-330_inter__VEbQpcS",
+      "rewardValid": true,
+      "rewards": {
+        "reward": 0.0
+      },
+      "exceptionType": "NonZeroAgentExitCodeError",
+      "wallSeconds": 392.730396,
+      "environmentSeconds": 9.333561,
+      "setupSeconds": 163.88431,
+      "executionSeconds": 204.519255,
+      "verifierSeconds": 5.031543,
+      "timeBounds": {
+        "started_at": "2026-12-12T12:31:21.110982Z",
+        "finished_at": "2026-12-12T12:37:53.841378Z",
+        "agent_execution": {
+          "started_at": "2026-12-12T12:34:14.367877Z",
+          "finished_at": "2026-12-12T12:37:38.887132Z"
+        }
+      },
+      "timeoutMultipliers": {
+        "agent_setup": 3.0,
+        "environment_build": 2.0,
+        "agent": null,
+        "verifier": null
+      },
+      "sourceHashes": {
+        "result.json": "97c8413df6268c6e55ab4c1e2a335b9eab34963d4bebf3835131a51817b1c2b3",
+        "config.json": "f6c2483ceacfae065904cbfbe9bc83584771e96d635e2780ef1cab644853d6a7",
+        "lock.json": "dc98ce19e7cfe373fc38b54aeabea64b2d2f1b6a51f74ca77546412366ab98f4",
+        "trial.log": "53a6fd3830cea86c2894666213665be6c6b0bb573cd23a784b8877d5bcb6e55a",
+        "exception.txt": "e3f3bb25d02392480f2c86d93343d46158316e1cf12fb74b8665781c72e85633",
+        "agent/pi.txt": "21edf6aa4a3548b45afbbb138e3b78ecb9039bea05b81a4e7a6d183e977dece6",
+        "verifier/reward.txt": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+        "verifier/test-stdout.txt": "7b354a45ccf1570e077ccbb6fa22b57222d6684ab610d5dcecc790361f196004",
+        "agent/pi/sessions/2026-12-12T12-34-28-024Z_01a26a3f-6036-736f-a6c0-ef99a021cedf.jsonl": "b53100b49751ef7627cafa66b9e5fce9964b116a5144f50685f5f448b6a05a46",
+        "agent/pi/routing-01a26a3f-6036-736f-a6c0-ef99a021cedf.jsonl": "8602087f6249347d9f0b8e37a4a651068a9b66b12c70f6e14b61b535ef2ad8fe"
+      },
+      "status": "valid_zero",
+      "agentSetup": [
+        {
+          "type": "routed_google_adapter",
+          "platform": "Pi 1.8.0 with a local Google adapter patch",
+          "piAi": "1.8.0",
+          "adapterSha256": "7c40cada744890d2cc4b325727a5e5defa45ec8c66fe77399558d5df844cb62a",
+          "helperSha256": "379a788197385982eb5486396888181d87eb5b67dd00c5d131b151fd6542be72"
+        },
+        {
+          "type": "routed_agent_loaded",
+          "platform": "Pi 1.8.0 with a local Google adapter patch",
+          "mode": "Best",
+          "sessionId": "01a26a3f-6036-736f-a6c0-ef99a021cedf",
+          "policyVersion": 2
+        },
+        {
+          "type": "routed_agent_done",
+          "mode": "Best",
+          "sessionId": "01a26a3f-6036-736f-a6c0-ef99a021cedf",
+          "completed": false
+        }
+      ],
+      "sessionId": "01a26a3f-6036-736f-a6c0-ef99a021cedf",
+      "requests": 33,
+      "usageCoverage": 32,
+      "missingUsage": 1,
+      "models": {
+        "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b": 33
+      },
+      "requestCountsByProvider": {
+        "nvidia": 33
+      },
+      "cacheReadCoverage": 32,
+      "cacheWriteCoverage": 0,
+      "billedCoverage": 0,
+      "promptTokens": 117875,
+      "outputTokens": 4256,
+      "cacheReadTokens": 84480,
+      "cacheCoveredPromptTokens": 117875,
+      "cacheReadExcludedInputTokens": 33395,
+      "cacheHitRateOnCoveredInput": 0.7166914103923648,
+      "actualCostPerPassedTask": null,
+      "commercialReconciledCostUsd": null,
+      "cacheWriteTokens": null,
+      "inferenceLatencyProxyMedianSeconds": 1.834,
+      "inferenceLatencyCoverage": 32,
+      "quotaWaitEvents": 8,
+      "policyDecisions": 33,
+      "tierFloors": [
+        1
+      ],
+      "scope": "routine",
+      "actualSwitches": 0,
+      "openingSelections": 1,
+      "midRunSwitchDecisions": 0,
+      "recommendationModels": [
+        "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b"
+      ],
+      "fileErrorMaxWindow": 1,
+      "fileErrorFloorActiveDecisions": 0,
+      "toolResults": 32,
+      "completedToolTurns": 32,
+      "toolErrors": {
+        "scope_rejected": 9,
+        "approved_ENOENT": 2,
+        "argument_validation": 1
+      },
+      "approvedToolFailures": 2,
+      "failedCompletedToolTurns": 2,
+      "receipt": {
+        "type": "trial_usage",
+        "sessionId": "01a26a3f-6036-736f-a6c0-ef99a021cedf",
+        "usage": {
+          "calls": 33,
+          "prompt": {
+            "known": 117875,
+            "missing": 1,
+            "total": null
+          },
+          "output": {
+            "known": 4256,
+            "missing": 1,
+            "total": null
+          },
+          "cacheRead": {
+            "known": 84480,
+            "missing": 1,
+            "total": null
+          },
+          "cacheWrite": {
+            "known": 0,
+            "missing": 33,
+            "total": null
+          },
+          "billedUsd": {
+            "known": 0,
+            "missing": 33,
+            "total": null
+          },
+          "referenceUsd": {
+            "known": 0,
+            "missing": 33,
+            "total": null
+          }
+        },
+        "modelMix": {
+          "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b": 33
+        },
+        "cacheHitRate": null,
+        "pinnedA": {
+          "model": "google/gemini-3.1-flash-lite",
+          "estimatedReferenceUsd": null,
+          "assumption": "Observed total token volumes repriced on pinned A, cold input, no cache writes"
+        },
+        "mode": "Best",
+        "timestamp": "2026-12-12T12:37:38.787Z"
+      },
+      "lastAssistantStop": "error",
+      "policyBlocks": [],
+      "cause": "NVIDIA HTTP 502 Bad Gateway on request 33 (Upstream request failed)."
+    },
+    {
+      "task": "swe-rebench/pyinfra-dev__pyinfra-1679_interface",
+      "revision": "891a14d60ef50336c1a24a3333be2a7ed61db5f4",
+      "sourceResultSha256": "514df08dff5ddd2497582e94ed87e82c49b823da5437c6a98e7079dc7200dc10",
+      "taskPackage": {
+        "name": "swe-rebench/pyinfra-dev__pyinfra-1679_interface",
+        "type": "package",
+        "digest": "sha256:dca297528ebd09ef6ba00a5215a28dcc3d4721c93406a7d558ac5e58deefbe98"
+      },
+      "trialId": "88fc491d-b68a-42b2-a6eb-45c4292d32c9",
+      "trialName": "pyinfra-dev__pyinfra-1679_interf__ZvwuKxd",
+      "rewardValid": true,
+      "rewards": {
+        "reward": 0.0
+      },
+      "exceptionType": null,
+      "wallSeconds": 503.118548,
+      "environmentSeconds": 10.170585,
+      "setupSeconds": 159.431906,
+      "executionSeconds": 316.593708,
+      "verifierSeconds": 7.163863,
+      "timeBounds": {
+        "started_at": "2026-12-12T12:38:47.033909Z",
+        "finished_at": "2026-12-12T12:47:10.152457Z",
+        "agent_execution": {
+          "started_at": "2026-12-12T12:41:36.721123Z",
+          "finished_at": "2026-12-12T12:46:53.314831Z"
+        }
+      },
+      "timeoutMultipliers": {
+        "agent_setup": 3.0,
+        "environment_build": 2.0,
+        "agent": null,
+        "verifier": null
+      },
+      "sourceHashes": {
+        "result.json": "514df08dff5ddd2497582e94ed87e82c49b823da5437c6a98e7079dc7200dc10",
+        "config.json": "ddede3c340d917926c55d46e53b6fa14c41abf3b42438cdf13e303af73745142",
+        "lock.json": "976d896bab2b28996dd8e76585039f21b6397c2632f4fb0f6f9d91335c638395",
+        "trial.log": "86aa1c13456ac5c3974b2c9766f18cd69e7ecffa9b06b6c52a8221e4cbd12a37",
+        "agent/pi.txt": "9b1d16352b6948ba2be45f04d8544809036fd52fda7119996077d1a8f315ca37",
+        "verifier/reward.txt": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+        "verifier/test-stdout.txt": "bb906a05d03d3d1bad7303a6fac69bbbcd00133c9e8ca9f7f68b65e74accb92f",
+        "agent/pi/sessions/2026-12-12T12-41-52-953Z_01a26a46-2a35-72e2-b378-b7b9082cc069.jsonl": "365c35d42e026c1dde4d8512b7c49d5fbe0e462fd7ff1d6b8b2e776fba52db38",
+        "agent/pi/routing-01a26a46-2a35-72e2-b378-b7b9082cc069.jsonl": "ce726988018cb034592ad54bbd3b39a4275830a5a7c8e52b52b30a8b181e1a13"
+      },
+      "status": "valid_zero",
+      "agentSetup": [
+        {
+          "type": "routed_google_adapter",
+          "platform": "Pi 1.8.0 with a local Google adapter patch",
+          "piAi": "1.8.0",
+          "adapterSha256": "7c40cada744890d2cc4b325727a5e5defa45ec8c66fe77399558d5df844cb62a",
+          "helperSha256": "379a788197385982eb5486396888181d87eb5b67dd00c5d131b151fd6542be72"
+        },
+        {
+          "type": "routed_agent_loaded",
+          "platform": "Pi 1.8.0 with a local Google adapter patch",
+          "mode": "Best",
+          "sessionId": "01a26a46-2a35-72e2-b378-b7b9082cc069",
+          "policyVersion": 2
+        },
+        {
+          "type": "routed_agent_done",
+          "mode": "Best",
+          "sessionId": "01a26a46-2a35-72e2-b378-b7b9082cc069",
+          "completed": true
+        }
+      ],
+      "sessionId": "01a26a46-2a35-72e2-b378-b7b9082cc069",
+      "requests": 48,
+      "usageCoverage": 48,
+      "missingUsage": 0,
+      "models": {
+        "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b": 48
+      },
+      "requestCountsByProvider": {
+        "nvidia": 48
+      },
+      "cacheReadCoverage": 48,
+      "cacheWriteCoverage": 0,
+      "billedCoverage": 0,
+      "promptTokens": 643035,
+      "outputTokens": 9534,
+      "cacheReadTokens": 580800,
+      "cacheCoveredPromptTokens": 643035,
+      "cacheReadExcludedInputTokens": 62235,
+      "cacheHitRateOnCoveredInput": 0.9032167766917819,
+      "actualCostPerPassedTask": null,
+      "commercialReconciledCostUsd": null,
+      "cacheWriteTokens": null,
+      "inferenceLatencyProxyMedianSeconds": 2.2664999999999997,
+      "inferenceLatencyCoverage": 48,
+      "quotaWaitEvents": 19,
+      "policyDecisions": 48,
+      "tierFloors": [
+        1
+      ],
+      "scope": "routine",
+      "actualSwitches": 0,
+      "openingSelections": 1,
+      "midRunSwitchDecisions": 0,
+      "recommendationModels": [
+        "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b"
+      ],
+      "fileErrorMaxWindow": 0,
+      "fileErrorFloorActiveDecisions": 0,
+      "toolResults": 47,
+      "completedToolTurns": 47,
+      "toolErrors": {
+        "argument_validation": 1,
+        "unavailable_tool": 2,
+        "scope_rejected": 6
+      },
+      "approvedToolFailures": 0,
+      "failedCompletedToolTurns": 0,
+      "receipt": {
+        "type": "trial_usage",
+        "sessionId": "01a26a46-2a35-72e2-b378-b7b9082cc069",
+        "usage": {
+          "calls": 48,
+          "prompt": {
+            "known": 643035,
+            "missing": 0,
+            "total": 643035
+          },
+          "output": {
+            "known": 9534,
+            "missing": 0,
+            "total": 9534
+          },
+          "cacheRead": {
+            "known": 580800,
+            "missing": 0,
+            "total": 580800
+          },
+          "cacheWrite": {
+            "known": 0,
+            "missing": 48,
+            "total": null
+          },
+          "billedUsd": {
+            "known": 0,
+            "missing": 48,
+            "total": null
+          },
+          "referenceUsd": {
+            "known": 0,
+            "missing": 48,
+            "total": null
+          }
+        },
+        "modelMix": {
+          "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b": 48
+        },
+        "cacheHitRate": 0.9032167766917819,
+        "pinnedA": {
+          "model": "google/gemini-3.1-flash-lite",
+          "estimatedReferenceUsd": 0.17505975,
+          "assumption": "Observed total token volumes repriced on pinned A, cold input, no cache writes"
+        },
+        "mode": "Best",
+        "timestamp": "2026-12-12T12:46:53.102Z"
+      },
+      "lastAssistantStop": "stop",
+      "policyBlocks": [],
+      "cause": "Agent completed, independent verifier returned zero."
+    },
+    {
+      "task": "swe-rebench/copier-org__copier-2646",
+      "revision": "891a14d60ef50336c1a24a3333be2a7ed61db5f4",
+      "sourceResultSha256": "a9686634309d9c9af1f3763266fd40859fa78d06a80a258f0cace67137adc7c8",
+      "taskPackage": {
+        "name": "swe-rebench/copier-org__copier-2646",
+        "type": "package",
+        "digest": "sha256:dd5a7d3a1c330c52a906bc1e7567bf0e3853dd35dc8b2b4069f33381155af2b5"
+      },
+      "trialId": "de3c4973-7c6d-4786-9c6f-3eb5a5ce043d",
+      "trialName": "copier-org__copier-2646__iAVQqu2",
+      "rewardValid": true,
+      "rewards": {
+        "reward": 0.0
+      },
+      "exceptionType": "NonZeroAgentExitCodeError",
+      "wallSeconds": 628.869319,
+      "environmentSeconds": 11.478274,
+      "setupSeconds": 187.674989,
+      "executionSeconds": 357.256219,
+      "verifierSeconds": 62.276461,
+      "timeBounds": {
+        "started_at": "2026-12-12T12:47:59.605733Z",
+        "finished_at": "2026-12-12T12:58:28.475052Z",
+        "agent_execution": {
+          "started_at": "2026-12-12T12:51:18.866467Z",
+          "finished_at": "2026-12-12T12:57:16.122686Z"
+        }
+      },
+      "timeoutMultipliers": {
+        "agent_setup": 3.0,
+        "environment_build": 2.0,
+        "agent": null,
+        "verifier": null
+      },
+      "sourceHashes": {
+        "result.json": "a9686634309d9c9af1f3763266fd40859fa78d06a80a258f0cace67137adc7c8",
+        "config.json": "5ca03f41cddc23deec4fd2c8730ccdb464516948198f139549536c8697a78c65",
+        "lock.json": "94d6587120b87ca91fcb3ff8d0cebeb6dc25bada234ee87e2610a8295f8d3395",
+        "trial.log": "ff8d4ae7cb7ccec46f978d636ba55a5473e85d6fa536f1dbabf8460adacb69be",
+        "exception.txt": "e3f3bb25d02392480f2c86d93343d46158316e1cf12fb74b8665781c72e85633",
+        "agent/pi.txt": "db6857a47d80724a2b5066bd37f103d7b5c1fea5858aabf8395afc4af185690a",
+        "verifier/reward.txt": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+        "verifier/test-stdout.txt": "6324e65a04a58b649bfdf13c78fc0eec0b7c0ac77485ee662ca4e34f17fa58b2",
+        "agent/pi/sessions/2026-12-12T12-51-36-276Z_01a26a4f-10ce-7688-8473-02cf2a6f5c12.jsonl": "82bd1c1b9b8e91e4c9fb85cdcf0c7124a9dc9228da1c2e9ce42e70fb127a1eb4",
+        "agent/pi/routing-01a26a4f-10ce-7688-8473-02cf2a6f5c12.jsonl": "8731a5a92a12a58b9e8eb52e13c6f3c916b5cd76fc2b70b7b074f24a16ff49a9"
+      },
+      "status": "valid_zero",
+      "agentSetup": [
+        {
+          "type": "routed_google_adapter",
+          "platform": "Pi 1.8.0 with a local Google adapter patch",
+          "piAi": "1.8.0",
+          "adapterSha256": "7c40cada744890d2cc4b325727a5e5defa45ec8c66fe77399558d5df844cb62a",
+          "helperSha256": "379a788197385982eb5486396888181d87eb5b67dd00c5d131b151fd6542be72"
+        },
+        {
+          "type": "routed_agent_loaded",
+          "platform": "Pi 1.8.0 with a local Google adapter patch",
+          "mode": "Best",
+          "sessionId": "01a26a4f-10ce-7688-8473-02cf2a6f5c12",
+          "policyVersion": 2
+        },
+        {
+          "type": "routed_agent_done",
+          "mode": "Best",
+          "sessionId": "01a26a4f-10ce-7688-8473-02cf2a6f5c12",
+          "completed": false
+        }
+      ],
+      "sessionId": "01a26a4f-10ce-7688-8473-02cf2a6f5c12",
+      "requests": 60,
+      "usageCoverage": 60,
+      "missingUsage": 0,
+      "models": {
+        "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b": 60
+      },
+      "requestCountsByProvider": {
+        "nvidia": 60
+      },
+      "cacheReadCoverage": 60,
+      "cacheWriteCoverage": 0,
+      "billedCoverage": 0,
+      "promptTokens": 332392,
+      "outputTokens": 6329,
+      "cacheReadTokens": 268224,
+      "cacheCoveredPromptTokens": 332392,
+      "cacheReadExcludedInputTokens": 64168,
+      "cacheHitRateOnCoveredInput": 0.8069508291414956,
+      "actualCostPerPassedTask": null,
+      "commercialReconciledCostUsd": null,
+      "cacheWriteTokens": null,
+      "inferenceLatencyProxyMedianSeconds": 2.0020000000000002,
+      "inferenceLatencyCoverage": 60,
+      "quotaWaitEvents": 16,
+      "policyDecisions": 61,
+      "tierFloors": [
+        1
+      ],
+      "scope": "routine",
+      "actualSwitches": 0,
+      "openingSelections": 1,
+      "midRunSwitchDecisions": 0,
+      "recommendationModels": [
+        "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b"
+      ],
+      "fileErrorMaxWindow": 0,
+      "fileErrorFloorActiveDecisions": 0,
+      "toolResults": 60,
+      "completedToolTurns": 60,
+      "toolErrors": {
+        "scope_rejected": 5
+      },
+      "approvedToolFailures": 0,
+      "failedCompletedToolTurns": 0,
+      "receipt": {
+        "type": "trial_usage",
+        "sessionId": "01a26a4f-10ce-7688-8473-02cf2a6f5c12",
+        "usage": {
+          "calls": 60,
+          "prompt": {
+            "known": 332392,
+            "missing": 0,
+            "total": 332392
+          },
+          "output": {
+            "known": 6329,
+            "missing": 0,
+            "total": 6329
+          },
+          "cacheRead": {
+            "known": 268224,
+            "missing": 0,
+            "total": 268224
+          },
+          "cacheWrite": {
+            "known": 0,
+            "missing": 60,
+            "total": null
+          },
+          "billedUsd": {
+            "known": 0,
+            "missing": 60,
+            "total": null
+          },
+          "referenceUsd": {
+            "known": 0,
+            "missing": 60,
+            "total": null
+          }
+        },
+        "modelMix": {
+          "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b": 60
+        },
+        "cacheHitRate": 0.8069508291414956,
+        "pinnedA": {
+          "model": "google/gemini-3.1-flash-lite",
+          "estimatedReferenceUsd": 0.0925915,
+          "assumption": "Observed total token volumes repriced on pinned A, cold input, no cache writes"
+        },
+        "mode": "Best",
+        "timestamp": "2026-12-12T12:57:15.971Z"
+      },
+      "lastAssistantStop": "aborted",
+      "policyBlocks": [
+        "trial-request-cap"
+      ],
+      "cause": "Local trial-request-cap blocked request 61 after 60 dispatches."
+    }
+  ]
+}
