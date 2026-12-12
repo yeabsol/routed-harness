@@ -4,11 +4,16 @@ The Routed Harness is a routing extension for Pi that evaluates whether Copperli
 
 ## Install and reproduce
 
-Use WSL2 with Docker, **Pi 1.8.0** and **Harbor 0.28.0**. In the dedicated Linux container, mount the checkout at the trusted path below and set the policy, task scope and approved credentials as documented. Install pinned Pi and launch it with the checkout's extension in one command.
+Use WSL2 with Docker, **Pi 1.8.0** and **Harbor 0.28.0**. For the corrected implementation, mount the checkout at `/trusted/routed-harness` in the dedicated Linux container and set the documented policy, task scope and approved credentials.
 
 ```bash
-npm install --global @earendil-works/pi-coding-agent@1.8.0 && pi --no-extensions --no-skills --no-context-files --extension /trusted/routed-harness/extensions/routing/session.ts
+repo=/trusted/routed-harness
+npm install --global --ignore-scripts @earendil-works/pi-coding-agent@1.8.0 &&
+  node "$repo/evaluation/patch-google-adapter.mjs" "$(npm root -g)/@earendil-works/pi-coding-agent" &&
+  pi --no-extensions --no-skills --no-context-files --extension "$repo/extensions/routing/session.ts"
 ```
+
+The patch requires both Pi and its bundled `pi-ai` at 1.8.0. It checks SHA-256 hashes for the adapter, helper, and relevant dependencies and verifies the installed result. The original frozen evaluation used stock Pi. Use the historical checkpoint and launch instructions below to reproduce that protocol. [Patch installer](evaluation/patch-google-adapter.mjs#L38-L83)
 
 The Harbor adapter `evaluation.harbor_agent:RoutedPi` supplies the trusted extension, policy, workspace, isolated Pi profile and approved transport configuration, and verifies the extension's guard hooks before the opening request. The official Harbor jobs used public network policy, so request endpoint enforcement came from the Pi dispatch guard. [Adapter](evaluation/harbor_agent.py) · [Trust and launch settings](POLICY.md#model-pool-and-trusted-launch-settings) · [Network gap](KNOWN_GAPS.md)
 
@@ -47,7 +52,7 @@ The preview retains the original task IDs, ytmusicapi-first corrected order, exp
 
 The frozen artifact carries the policy, commercial reference rates and operator free-route attestations. An undisclosed NVIDIA allowance remains unknown, with conservative local ceilings. Commercial reference estimates, provider-billed amounts and attestations are recorded separately. [Frozen artifact](runs/flash-lite-lightning-frozen.json) · [Candidate validation and prices](evaluation/FLASH_LITE_LIGHTNING.md) · [Known gaps](KNOWN_GAPS.md)
 
-Use `/route` in Pi to inspect the latest decision. Use `/route-off` to pin the high-tier route for the next task and disable delegation. Policy, scope and spending guards still apply. [Policy](POLICY.md) · [Design](DESIGN.md)
+Use `/route` in Pi to inspect the latest decision. Use `/route-off` to pin the high-tier route and disable delegation for the loaded routing extension instance. Policy, scope and spending guards still apply. [Control lifetime and decision history](KNOWN_GAPS.md) · [Policy](POLICY.md) · [Design](DESIGN.md)
 
 ## Requirements and evidence
 
