@@ -47,7 +47,8 @@ def harbor_command(row, jobs, mounts):
             "--allow-agent-host", "generativelanguage.googleapis.com",
             *([] if scope == "sensitive" else ["--allow-agent-host", "integrate.api.nvidia.com"]),
             "--mounts", mounts, "--jobs-dir", str(jobs), "-n", "1", "-k", "1", "--max-retries", "0",
-            "--environment-build-timeout-multiplier", "2"]
+            "--environment-build-timeout-multiplier", "2",
+            "--agent-setup-timeout-multiplier", "3"]
 
 
 def shell(*args):

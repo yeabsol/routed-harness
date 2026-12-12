@@ -30,6 +30,7 @@ for row in rows:
     assert "corrected_best=true" in cmd and "experimental_file_errors=true" in cmd
     assert cmd[cmd.index("--jobs-dir") + 1] == "/SEPARATE/jobs"
     assert cmd[cmd.index("--environment-build-timeout-multiplier") + 1] == "2"
+    assert cmd[cmd.index("--agent-setup-timeout-multiplier") + 1] == "3"
     assert cmd[cmd.index("--max-retries") + 1] == "0"
     assert ("integrate.api.nvidia.com" in cmd) == (row[2] == "routine")
 script = source / "evaluation/launch-corrected-best.py"
